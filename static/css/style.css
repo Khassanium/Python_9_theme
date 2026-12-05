@@ -80,6 +80,84 @@ button.link {
 }
 .helptext { display: block; color: #667085; font-size: 0.8rem; margin-top: 4px; }
 
+.user { margin-left: auto; color: #667085; font-size: 0.9rem; }
+.topbar .link { margin-left: 12px; }
+
+.back { color: #1f5fbf; text-decoration: none; font-size: 0.9rem; }
+.back:hover { text-decoration: underline; }
+
+.section-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.section-tab {
+  padding: 10px 18px;
+  border: 1px solid #c8ced6;
+  border-radius: 8px;
+  background: #fff;
+  color: #1f2328;
+  text-decoration: none;
+}
+.section-tab:hover { border-color: #1f5fbf; color: #1f5fbf; }
+
+.task-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 20px;
+}
+.task-tab {
+  width: 38px;
+  height: 38px;
+  border: 1px solid #c8ced6;
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+.task-tab:hover { border-color: #1f5fbf; }
+.task-tab.active {
+  background: #1f5fbf;
+  border-color: #1f5fbf;
+  color: #fff;
+}
+
+.task-panel h2 { font-size: 1.15rem; margin: 0 0 10px; }
+.description { font-size: 0.95rem; line-height: 1.5; margin-bottom: 16px; }
+
+.check-form textarea {
+  width: 100%;
+  min-height: 220px;
+  padding: 12px;
+  border: 1px solid #c8ced6;
+  border-radius: 8px;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  resize: vertical;
+}
+.check-form textarea:focus { outline: 2px solid #1f5fbf; outline-offset: 1px; }
+
+.check-form button[type="submit"] { margin-top: 12px; width: auto; padding: 10px 24px; }
+
+.result {
+  margin: 14px 0 0;
+  padding: 12px;
+  border-radius: 8px;
+  background: #f4f5f7;
+  white-space: pre-wrap;
+  font-family: inherit;
+  font-size: 0.9rem;
+  min-height: 0;
+}
+.result:empty { display: none; }
+.result.ok { background: #e8f6ed; color: #18794e; }
+.result.fail { background: #fdf0e6; color: #b54708; }
+.result.error { background: #fdecec; color: #b42318; }
+.result.unavailable { background: #eef0f3; color: #475467; }
+
+
 .tab-input { display: none; }
 .panel { display: none; }
 #tab-login:checked ~ .panel-login,

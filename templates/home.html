@@ -1,17 +1,27 @@
 {% extends "base.html" %}
 
-{% block title %}Главная{% endblock %}
+{% block title %}Разделы{% endblock %}
 
 {% block content %}
 <div class="card">
   <header class="topbar">
-    <h1>Привет, {{ user.username }}</h1>
+    <h1>Разделы</h1>
     {% if user.is_superuser %}<span class="badge">Админ</span>{% endif %}
+    <span class="user">{{ user.username }}</span>
     <form method="post" action="{% url 'logout' %}">
       {% csrf_token %}
       <button type="submit" class="link">Выйти</button>
     </form>
   </header>
-  <p>Разделы с задачами появятся здесь позже.</p>
+
+  {% if sections %}
+    <nav class="section-tabs">
+      {% for section in sections %}
+        <a class="section-tab" href="{% url 'section' section.slug %}">{{ section.name }}</a>
+      {% endfor %}
+    </nav>
+  {% else %}
+    <p>Разделов пока нет. Добавь их в <a href="{% url 'admin:tasks_section_add' %}">админке</a>.</p>
+  {% endif %}
 </div>
 {% endblock %}

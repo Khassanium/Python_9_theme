@@ -1,5 +1,4 @@
 from django.contrib.auth import login
-from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.views import LoginView
 from django.shortcuts import redirect, render
@@ -14,11 +13,6 @@ class Login(LoginView):
     def get_context_data(self, **kwargs):
         kwargs.setdefault("register_form", RegisterForm())
         return super().get_context_data(**kwargs)
-
-
-@login_required
-def home(request):
-    return render(request, "home.html")
 
 
 def register(request):

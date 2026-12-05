@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ section.name }}{% endblock %}
+
+{% block content %}
+<div class="card">
+  <header class="topbar">
+    <a class="back" href="{% url 'home' %}">← Разделы</a>
+    <h1>{{ section.name }}</h1>
+    {% if user.is_superuser %}<span class="badge">Админ</span>{% endif %}
+    <span class="user">{{ user.username }}</span>
+    <form method="post" action="{% url 'logout' %}">
+      {% csrf_token %}
+      <button type="submit" class="link">Выйти</button>
+    </form>
+  </header>
+
+  {% if tasks %}
+    <nav class="task-tabs">
+      {% for task in tasks %}
+        <button type="button" class="task-tab{% if forloop.first %} active{% endif %}" data-task="{{ task.id }}">{{ forloop.counter }}</button>
+      {% endfor %}
+    </nav>
+
+    {% for task in tasks %}
+      <section class="task-panel" data-panel="{{ task.id }}"{% if not forloop.first %} hidden{% endif %}>
+        <h2>{{ task.title }}</h2>
+        <div class="description">{{ task.description|linebreaks }}</div>
+
+        <form class="check-form" data-url="{% url 'check' task.id %}">
+          {% csrf_token %}
+          <textarea name="code" spellcheck="false" autocomplete="off">{{ task.starter_code }}</textarea>
+          <button type="submit">Проверить</button>
+          <pre class="result" aria-live="polite"></pre>
+        </form>
+      </section>
+    {% endfor %}
+  {% else %}
+    <p>В этом разделе пока нет задач. Добавь их в <a href="{% url 'admin:tasks_task_add' %}">админке</a>.</p>
+  {% endif %}
+</div>
+<script src="{% static 'js/judge.js' %}"></script>
+{% endblock %}
