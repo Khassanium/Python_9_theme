@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Главная{% endblock %}
+
+{% block content %}
+<div class="card">
+  <header class="topbar">
+    <h1>Привет, {{ user.username }}</h1>
+    {% if user.is_superuser %}<span class="badge">Админ</span>{% endif %}
+    <form method="post" action="{% url 'logout' %}">
+      {% csrf_token %}
+      <button type="submit" class="link">Выйти</button>
+    </form>
+  </header>
+  <p>Разделы с задачами появятся здесь позже.</p>
+</div>
+{% endblock %}
