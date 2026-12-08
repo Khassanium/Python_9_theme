@@ -1,0 +1,95 @@
+import ast
+
+from django import forms
+
+from .models import Task, TaskCase
+
+
+class TaskForm(forms.ModelForm):
+    class Meta:
+        model = Task
+        fields = [
+            "section",
+            "title",
+            "description",
+            "code_template",
+            "starter_code",
+            "test_mode",
+            "function_name",
+            "test_code",
+        ]
+        widgets = {
+            "description": forms.Textarea(attrs={"rows": 6}),
+            "code_template": forms.Textarea(
+                attrs={"rows": 10, "class": "code", "spellcheck": "false"}
+            ),
+            "starter_code": forms.Textarea(
+                attrs={"rows": 10, "class": "code", "spellcheck": "false"}
+            ),
+            "test_code": forms.Textarea(
+                attrs={"rows": 12, "class": "code", "spellcheck": "false"}
+            ),
+        }
+
+    def clean_code_template(self):
+        template = self.cleaned_data["code_template"]
+        if template.count("{code}") != 1:
+            raise forms.ValidationError(
+                "В шаблоне должно быть ровно одно место {code} для кода студента."
+            )
+        return template
+
+    def clean_function_name(self):
+        name = self.cleaned_data["function_name"].strip()
+        if not name.isidentifier():
+            raise forms.ValidationError(
+                "Имя функции должно быть допустимым именем Python, например solve."
+            )
+        return name
+
+    def clean_test_code(self):
+        test_code = self.cleaned_data["test_code"].strip()
+        if not test_code:
+            return ""
+        try:
+            ast.parse(test_code)
+        except SyntaxError as exc:
+            raise forms.ValidationError(
+                f"Синтаксическая ошибка в тестах, строка {exc.lineno}: {exc.msg}."
+            )
+        return test_code
+
+    def clean(self):
+        cleaned_data = super().clean()
+        if (
+            cleaned_data.get("test_mode") == Task.MODE_UNITTEST
+            and not cleaned_data.get("test_code")
+        ):
+            self.add_error("test_code", "Для режима unittest нужны тесты.")
+        return cleaned_data
+
+
+class TaskCaseForm(forms.ModelForm):
+    class Meta:
+        model = TaskCase
+        fields = ["input_data", "expected_output"]
+        widgets = {
+            "input_data": forms.Textarea(
+                attrs={"rows": 3, "class": "code", "spellcheck": "false"}
+            ),
+            "expected_output": forms.Textarea(
+                attrs={"rows": 3, "class": "code", "spellcheck": "false"}
+            ),
+        }
+
+    def clean_input_data(self):
+        text = self.cleaned_data["input_data"].strip()
+        if not text:
+            return ""
+        try:
+            compile(f"({text},)", "<case>", "eval")
+        except SyntaxError:
+            raise forms.ValidationError(
+                "Неверный синтаксис. Аргументы перечисляются через запятую, например: 10, 2"
+            )
+        return text

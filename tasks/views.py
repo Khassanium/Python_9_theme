@@ -1,10 +1,13 @@
+from django.contrib import messages
+from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
+from .forms import TaskCaseForm, TaskForm
 from .judge import run_tests
-from .models import Section, Task
+from .models import Section, Task, TaskCase
 
 
 @login_required
@@ -29,4 +32,75 @@ def check(request, task_id):
     code = request.POST.get("code", "")
     if not code.strip():
         return JsonResponse({"status": "error", "details": "Введите код."})
-    return JsonResponse(run_tests(code, task.test_code))
+    return JsonResponse(run_tests(code, task))
+
+
+@staff_member_required(login_url="login")
+def manage_tasks(request):
+    sections = Section.objects.prefetch_related("tasks", "tasks__cases")
+    return render(request, "manage.html", {"sections": sections})
+
+
+@staff_member_required(login_url="login")
+def task_create(request):
+    form = TaskForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        task = form.save()
+        messages.success(request, "Задача создана.")
+        if task.test_mode == Task.MODE_CASES:
+            messages.info(request, "Добавьте тест-кейсы для этой задачи.")
+            return redirect("task_cases", task_id=task.id)
+        return redirect("manage_tasks")
+    return render(request, "task_form.html", {"form": form, "page_title": "Новая задача"})
+
+
+@staff_member_required(login_url="login")
+def task_edit(request, task_id):
+    task = get_object_or_404(Task, pk=task_id)
+    form = TaskForm(request.POST or None, instance=task)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Задача сохранена.")
+        return redirect("manage_tasks")
+    return render(
+        request,
+        "task_form.html",
+        {"form": form, "page_title": "Редактирование задачи"},
+    )
+
+
+@staff_member_required(login_url="login")
+def task_delete(request, task_id):
+    task = get_object_or_404(Task, pk=task_id)
+    if request.method == "POST":
+        task.delete()
+        messages.success(request, "Задача удалена.")
+        return redirect("manage_tasks")
+    return render(request, "task_confirm_delete.html", {"task": task})
+
+
+@staff_member_required(login_url="login")
+def task_cases(request, task_id):
+    task = get_object_or_404(Task, pk=task_id)
+    form = TaskCaseForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        case = form.save(commit=False)
+        case.task = task
+        case.save()
+        messages.success(request, "Тест-кейс добавлен.")
+        return redirect("task_cases", task_id=task.id)
+    return render(
+        request,
+        "task_cases.html",
+        {"task": task, "form": form, "cases": task.cases.all()},
+    )
+
+
+@staff_member_required(login_url="login")
+@require_POST
+def case_delete(request, case_id):
+    case = get_object_or_404(TaskCase, pk=case_id)
+    task_id = case.task_id
+    case.delete()
+    messages.success(request, "Тест-кейс удалён.")
+    return redirect("task_cases", task_id=task_id)

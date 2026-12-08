@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div class="card">
+  <header class="topbar">
+    <a class="back" href="{% url 'manage_tasks' %}">← Кабинет</a>
+    <h1>{{ page_title }}</h1>
+  </header>
+
+  <p class="hint">
+    Шаблон — неизменяемая часть: сюда пишутся импорты и заготовка.
+    Вместо <code>{code}</code> подставится код студента.
+    Например: <code>def solve(a, b):</code> и на следующей строке <code>{code}</code>.
+  </p>
+  <p class="hint">
+    Режим «Кейсы»: после сохранения добавьте пары «вход → результат».
+    Режим «unittest»: впишите тесты в поле ниже.
+  </p>
+
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Сохранить</button>
+    <a class="back" href="{% url 'manage_tasks' %}">Отмена</a>
+  </form>
+</div>
+{% endblock %}

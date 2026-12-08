@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Тест-кейсы{% endblock %}
+
+{% block content %}
+<div class="card">
+  <header class="topbar">
+    <a class="back" href="{% url 'manage_tasks' %}">← Кабинет</a>
+    <h1>Тест-кейсы: {{ task.title }}</h1>
+  </header>
+
+  <p class="hint">
+    Входные данные — аргументы функции через запятую. Например: <code>10, 2</code>.
+    Можно использовать <code>lambda</code>: <code>lambda x: x - 2, 0, 5</code>.
+    Ожидаемый результат сравнивается как текст, а числа — с точностью 1e-6.
+  </p>
+
+  {% for case in cases %}
+    <div class="case-row">
+      <div class="case-field">
+        <span class="case-label">Вход:</span>
+        <pre class="immutable-code">{{ case.input_data|default:"(без аргументов)" }}</pre>
+      </div>
+      <div class="case-field">
+        <span class="case-label">Ожидаемый результат:</span>
+        <pre class="immutable-code">{{ case.expected_output }}</pre>
+      </div>
+      <form method="post" action="{% url 'case_delete' case.id %}">
+        {% csrf_token %}
+        <button type="submit" class="danger-button">Удалить</button>
+      </form>
+    </div>
+  {% empty %}
+    <p>Кейсов пока нет. Добавьте первый ниже.</p>
+  {% endfor %}
+
+  <h2>Добавить кейс</h2>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Добавить кейс</button>
+  </form>
+</div>
+{% endblock %}

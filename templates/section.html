@@ -8,7 +8,7 @@
   <header class="topbar">
     <a class="back" href="{% url 'home' %}">← Разделы</a>
     <h1>{{ section.name }}</h1>
-    {% if user.is_superuser %}<span class="badge">Админ</span>{% endif %}
+    {% if user.is_staff %}<a class="cabinet-link" href="{% url 'manage_tasks' %}">Кабинет</a>{% endif %}
     <span class="user">{{ user.username }}</span>
     <form method="post" action="{% url 'logout' %}">
       {% csrf_token %}
@@ -28,9 +28,15 @@
         <h2>{{ task.title }}</h2>
         <div class="description">{{ task.description|linebreaks }}</div>
 
+        {% if task.template_prefix or task.template_suffix %}
+          <p class="hint">Серые блоки — неизменяемая часть, она добавится к коду автоматически.</p>
+        {% endif %}
+
         <form class="check-form" data-url="{% url 'check' task.id %}">
           {% csrf_token %}
+          {% if task.template_prefix %}<pre class="immutable-code">{{ task.template_prefix }}</pre>{% endif %}
           <textarea name="code" spellcheck="false" autocomplete="off">{{ task.starter_code }}</textarea>
+          {% if task.template_suffix %}<pre class="immutable-code">{{ task.template_suffix }}</pre>{% endif %}
           <button type="submit">Проверить</button>
           <pre class="result" aria-live="polite"></pre>
         </form>

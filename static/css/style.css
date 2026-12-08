@@ -157,6 +157,97 @@ button.link {
 .result.error { background: #fdecec; color: #b42318; }
 .result.unavailable { background: #eef0f3; color: #475467; }
 
+.cabinet-link { color: #1f5fbf; text-decoration: none; font-size: 0.9rem; }
+.cabinet-link:hover { text-decoration: underline; }
+
+.button {
+  display: inline-block;
+  padding: 9px 18px;
+  border-radius: 8px;
+  background: #1f5fbf;
+  color: #fff;
+  text-decoration: none;
+}
+.button:hover { background: #1a4f9e; }
+
+.hint { color: #667085; font-size: 0.85rem; line-height: 1.45; }
+.hint code {
+  background: #f4f5f7;
+  border-radius: 4px;
+  padding: 1px 4px;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+
+.immutable-code {
+  margin: 0 0 8px;
+  padding: 10px 12px;
+  border: 1px dashed #c8ced6;
+  border-radius: 8px;
+  background: #f4f5f7;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.manage-section { margin-top: 22px; }
+.manage-section h2 { font-size: 1.05rem; margin: 0 0 8px; }
+.manage-list { list-style: none; margin: 0; padding: 0; }
+.manage-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid #eef0f3;
+}
+.manage-actions { margin-left: auto; display: flex; gap: 12px; font-size: 0.9rem; }
+.manage-actions a { color: #1f5fbf; text-decoration: none; }
+.manage-actions a:hover { text-decoration: underline; }
+.manage-actions a.danger { color: #b42318; }
+
+form textarea.code {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #c8ced6;
+  border-radius: 8px;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  resize: vertical;
+}
+form textarea.code:focus { outline: 2px solid #1f5fbf; outline-offset: 1px; }
+
+.messages { list-style: none; margin: 0 0 16px; padding: 0; }
+.message {
+  padding: 10px 12px;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  font-size: 0.9rem;
+}
+.message.success { background: #e8f6ed; color: #18794e; }
+.message.error { background: #fdecec; color: #b42318; }
+.message.info { background: #e7f0ff; color: #1f5fbf; }
+
+.case-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid #eef0f3;
+}
+.case-field { flex: 1; min-width: 0; }
+.case-label { display: block; margin-bottom: 4px; font-size: 0.8rem; color: #667085; }
+.case-row .immutable-code { margin: 0; max-height: 140px; overflow: auto; }
+.case-row form { flex: 0 0 auto; }
+
+button.danger-button {
+  width: auto;
+  padding: 6px 12px;
+  background: #b42318;
+}
+button.danger-button:hover { background: #912018; }
+
 
 .tab-input { display: none; }
 .panel { display: none; }

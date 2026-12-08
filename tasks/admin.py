@@ -1,6 +1,11 @@
 from django.contrib import admin
 
-from .models import Section, Task
+from .models import Section, Task, TaskCase
+
+
+class TaskCaseInline(admin.TabularInline):
+    model = TaskCase
+    extra = 1
 
 
 @admin.register(Section)
@@ -10,6 +15,7 @@ class SectionAdmin(admin.ModelAdmin):
 
 @admin.register(Task)
 class TaskAdmin(admin.ModelAdmin):
-    list_display = ("title", "section", "created_at")
-    list_filter = ("section",)
+    list_display = ("title", "section", "test_mode", "created_at")
+    list_filter = ("section", "test_mode")
     search_fields = ("title",)
+    inlines = [TaskCaseInline]
