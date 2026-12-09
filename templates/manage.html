@@ -2,47 +2,56 @@
 
 {% block title %}Кабинет администратора{% endblock %}
 
-{% block content %}
-<div class="card">
-  <header class="topbar">
-    <a class="back" href="{% url 'home' %}">← Разделы</a>
-    <h1>Кабинет администратора</h1>
-    <span class="user">{{ user.username }}</span>
-    <form method="post" action="{% url 'logout' %}">
-      {% csrf_token %}
-      <button type="submit" class="link">Выйти</button>
-    </form>
-  </header>
+{% block header %}
+<header class="topbar">
+  {% include "includes/logo.html" %}
+  <a href="{% url 'home' %}">← Разделы</a>
+  <span class="topbar-title">Кабинет администратора</span>
+  {% include "includes/user_menu.html" with hide_cabinet=True %}
+</header>
+{% endblock %}
 
-  <p><a class="button" href="{% url 'task_create' %}">+ Новая задача</a></p>
+{% block content %}
+<main class="page">
+  <div class="page-head">
+    <h1>Задачи</h1>
+    <a class="btn btn-primary" href="{% url 'task_create' %}">+ Новая задача</a>
+  </div>
 
   {% for section in sections %}
     <section class="manage-section">
       <h2>{{ section.name }}</h2>
       {% if section.tasks.all %}
-        <ul class="manage-list">
-          {% for task in section.tasks.all %}
-            <li>
-              <span>{{ task.title }}</span>
-              <span class="badge">{{ task.get_test_mode_display }}</span>
-              <span class="manage-actions">
-                {% if task.test_mode == "cases" %}
-                  <a href="{% url 'task_cases' task.id %}">Кейсы ({{ task.cases.count }})</a>
-                {% endif %}
-                <a href="{% url 'task_edit' task.id %}">Изменить</a>
-                <a class="danger" href="{% url 'task_delete' task.id %}">Удалить</a>
-              </span>
-            </li>
-          {% endfor %}
-        </ul>
+        <div class="panel">
+          <table class="table">
+            <thead>
+              <tr><th>Название</th><th>Режим проверки</th><th class="actions">Действия</th></tr>
+            </thead>
+            <tbody>
+              {% for task in section.tasks.all %}
+                <tr>
+                  <td class="row-link">{{ task.title }}</td>
+                  <td><span class="badge">{{ task.get_test_mode_display }}</span></td>
+                  <td class="actions">
+                    {% if task.test_mode == "cases" %}
+                      <a href="{% url 'task_cases' task.id %}">Кейсы ({{ task.cases.count }})</a>
+                    {% endif %}
+                    <a href="{% url 'task_edit' task.id %}">Изменить</a>
+                    <a class="danger" href="{% url 'task_delete' task.id %}">Удалить</a>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
       {% else %}
         <p class="hint">В этом разделе пока нет задач.</p>
       {% endif %}
     </section>
   {% empty %}
-    <p>Разделов пока нет. Создайте раздел в <a href="{% url 'admin:tasks_section_add' %}">Django admin</a>.</p>
+    <p class="empty">Разделов пока нет. Создайте раздел в <a href="{% url 'admin:tasks_section_add' %}">Django admin</a>.</p>
   {% endfor %}
 
   <p class="hint">Разделы создаются в <a href="{% url 'admin:tasks_section_changelist' %}">Django admin</a>.</p>
-</div>
+</main>
 {% endblock %}

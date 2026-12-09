@@ -2,12 +2,20 @@
 
 {% block title %}Тест-кейсы{% endblock %}
 
+{% block header %}
+<header class="topbar">
+  {% include "includes/logo.html" %}
+  <a href="{% url 'manage_tasks' %}">← Кабинет</a>
+  <span class="topbar-title">Тест-кейсы: {{ task.title }}</span>
+  {% include "includes/user_menu.html" with hide_cabinet=True %}
+</header>
+{% endblock %}
+
 {% block content %}
-<div class="card">
-  <header class="topbar">
-    <a class="back" href="{% url 'manage_tasks' %}">← Кабинет</a>
+<main class="page">
+  <div class="page-head">
     <h1>Тест-кейсы: {{ task.title }}</h1>
-  </header>
+  </div>
 
   <p class="hint">
     Входные данные — аргументы функции через запятую. Например: <code>10, 2</code>.
@@ -15,30 +23,36 @@
     Ожидаемый результат сравнивается как текст, а числа — с точностью 1e-6.
   </p>
 
-  {% for case in cases %}
-    <div class="case-row">
-      <div class="case-field">
-        <span class="case-label">Вход:</span>
-        <pre class="immutable-code">{{ case.input_data|default:"(без аргументов)" }}</pre>
+  <div class="panel">
+    {% for case in cases %}
+      <div class="case-row">
+        <div class="case-field">
+          <span class="case-label">Вход</span>
+          <pre class="immutable-code">{{ case.input_data|default:"(без аргументов)" }}</pre>
+        </div>
+        <div class="case-field">
+          <span class="case-label">Ожидаемый результат</span>
+          <pre class="immutable-code">{{ case.expected_output }}</pre>
+        </div>
+        <form method="post" action="{% url 'case_delete' case.id %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger btn-sm">Удалить</button>
+        </form>
       </div>
-      <div class="case-field">
-        <span class="case-label">Ожидаемый результат:</span>
-        <pre class="immutable-code">{{ case.expected_output }}</pre>
-      </div>
-      <form method="post" action="{% url 'case_delete' case.id %}">
+    {% empty %}
+      <div class="panel-body empty">Кейсов пока нет. Добавьте первый ниже.</div>
+    {% endfor %}
+  </div>
+
+  <h2 class="section-title">Добавить кейс</h2>
+  <div class="panel">
+    <div class="panel-body">
+      <form method="post">
         {% csrf_token %}
-        <button type="submit" class="danger-button">Удалить</button>
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-primary">Добавить кейс</button>
       </form>
     </div>
-  {% empty %}
-    <p>Кейсов пока нет. Добавьте первый ниже.</p>
-  {% endfor %}
-
-  <h2>Добавить кейс</h2>
-  <form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Добавить кейс</button>
-  </form>
-</div>
+  </div>
+</main>
 {% endblock %}

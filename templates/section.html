@@ -3,48 +3,67 @@
 
 {% block title %}{{ section.name }}{% endblock %}
 
-{% block content %}
-<div class="card">
-  <header class="topbar">
-    <a class="back" href="{% url 'home' %}">← Разделы</a>
-    <h1>{{ section.name }}</h1>
-    {% if user.is_staff %}<a class="cabinet-link" href="{% url 'manage_tasks' %}">Кабинет</a>{% endif %}
-    <span class="user">{{ user.username }}</span>
-    <form method="post" action="{% url 'logout' %}">
-      {% csrf_token %}
-      <button type="submit" class="link">Выйти</button>
-    </form>
-  </header>
-
-  {% if tasks %}
-    <nav class="task-tabs">
-      {% for task in tasks %}
-        <button type="button" class="task-tab{% if forloop.first %} active{% endif %}" data-task="{{ task.id }}">{{ forloop.counter }}</button>
-      {% endfor %}
-    </nav>
-
+{% block header %}
+<header class="topbar">
+  {% include "includes/logo.html" %}
+  <a href="{% url 'home' %}">← Разделы</a>
+  <span class="topbar-title">{{ section.name }}</span>
+  <nav class="topbar-center" aria-label="Задачи раздела">
     {% for task in tasks %}
-      <section class="task-panel" data-panel="{{ task.id }}"{% if not forloop.first %} hidden{% endif %}>
-        <h2>{{ task.title }}</h2>
-        <div class="description">{{ task.description|linebreaks }}</div>
-
-        {% if task.template_prefix or task.template_suffix %}
-          <p class="hint">Серые блоки — неизменяемая часть, она добавится к коду автоматически.</p>
-        {% endif %}
-
-        <form class="check-form" data-url="{% url 'check' task.id %}">
-          {% csrf_token %}
-          {% if task.template_prefix %}<pre class="immutable-code">{{ task.template_prefix }}</pre>{% endif %}
-          <textarea name="code" spellcheck="false" autocomplete="off">{{ task.starter_code }}</textarea>
-          {% if task.template_suffix %}<pre class="immutable-code">{{ task.template_suffix }}</pre>{% endif %}
-          <button type="submit">Проверить</button>
-          <pre class="result" aria-live="polite"></pre>
-        </form>
-      </section>
+      <button type="button" class="task-tab{% if forloop.first %} active{% endif %}" data-task="{{ task.id }}" title="{{ task.title }}">{{ forloop.counter }}</button>
     {% endfor %}
-  {% else %}
-    <p>В этом разделе пока нет задач. Добавь их в <a href="{% url 'admin:tasks_task_add' %}">админке</a>.</p>
-  {% endif %}
-</div>
+  </nav>
+  {% include "includes/user_menu.html" %}
+</header>
+{% endblock %}
+
+{% block content %}
+{% if tasks %}
+  {% for task in tasks %}
+    <section class="task-panel" data-panel="{{ task.id }}"{% if not forloop.first %} hidden{% endif %}>
+
+      <div class="panel task-description">
+        <div class="panel-head">Описание</div>
+        <div class="panel-body">
+          <h1>{{ task.title }}</h1>
+          <div class="description">{{ task.description|linebreaks }}</div>
+        </div>
+      </div>
+
+      <form class="check-form" data-url="{% url 'check' task.id %}">
+        {% csrf_token %}
+
+        <div class="console console-editor">
+          <div class="console-head">
+            <span class="dots" aria-hidden="true"><span></span><span></span><span></span></span>
+            <label class="console-title" for="code-{{ task.id }}">Код</label>
+            <button type="submit" class="btn btn-primary btn-sm">▶ Проверить</button>
+          </div>
+          {% if task.template_prefix or task.template_suffix %}
+            <p class="hint hint-inline">Серые блоки — неизменяемая часть, она добавится к коду автоматически.</p>
+          {% endif %}
+          {% if task.template_prefix %}<pre class="immutable-code">{{ task.template_prefix }}</pre>{% endif %}
+          <textarea id="code-{{ task.id }}" name="code" spellcheck="false" autocomplete="off">{{ task.starter_code }}</textarea>
+          {% if task.template_suffix %}<pre class="immutable-code">{{ task.template_suffix }}</pre>{% endif %}
+        </div>
+
+        <div class="console result-box">
+          <div class="console-head">
+            <span class="dots" aria-hidden="true"><span></span><span></span><span></span></span>
+            <span class="console-title">Результат</span>
+          </div>
+          <pre class="result" aria-live="polite"></pre>
+        </div>
+      </form>
+    </section>
+  {% endfor %}
+{% else %}
+  <main class="page">
+    <p class="empty">
+      В этом разделе пока нет задач.
+      {% if user.is_staff %}Добавьте их в <a href="{% url 'manage_tasks' %}">кабинете</a>.{% endif %}
+    </p>
+  </main>
+{% endif %}
 <script src="{% static 'js/judge.js' %}"></script>
 {% endblock %}

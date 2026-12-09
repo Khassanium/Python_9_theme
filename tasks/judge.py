@@ -1,5 +1,6 @@
 import ast
 import json
+import os
 import re
 import subprocess
 import tempfile
@@ -202,6 +203,8 @@ def _run_cases(full_code, task):
 
     name = f"judge_{uuid.uuid4().hex[:12]}"
     with tempfile.TemporaryDirectory() as tmp:
+        # контейнер работает от пользователя nobody — ему нужно право читать папку
+        os.chmod(tmp, 0o755)
         Path(tmp, "solution.py").write_text(full_code, encoding="utf-8")
         config = {
             "function": task.function_name,
@@ -233,6 +236,8 @@ def _run_unittest(full_code, test_code):
 
     name = f"judge_{uuid.uuid4().hex[:12]}"
     with tempfile.TemporaryDirectory() as tmp:
+        # контейнер работает от пользователя nobody — ему нужно право читать папку
+        os.chmod(tmp, 0o755)
         Path(tmp, "solution.py").write_text(full_code, encoding="utf-8")
         Path(tmp, "test_solution.py").write_text(test_code, encoding="utf-8")
         process, error = _run_container(

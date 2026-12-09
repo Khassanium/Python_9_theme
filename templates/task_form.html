@@ -2,28 +2,42 @@
 
 {% block title %}{{ page_title }}{% endblock %}
 
+{% block header %}
+<header class="topbar">
+  {% include "includes/logo.html" %}
+  <a href="{% url 'manage_tasks' %}">← Кабинет</a>
+  <span class="topbar-title">{{ page_title }}</span>
+  {% include "includes/user_menu.html" with hide_cabinet=True %}
+</header>
+{% endblock %}
+
 {% block content %}
-<div class="card">
-  <header class="topbar">
-    <a class="back" href="{% url 'manage_tasks' %}">← Кабинет</a>
+<main class="page">
+  <div class="page-head">
     <h1>{{ page_title }}</h1>
-  </header>
+  </div>
 
-  <p class="hint">
-    Шаблон — неизменяемая часть: сюда пишутся импорты и заготовка.
-    Вместо <code>{code}</code> подставится код студента.
-    Например: <code>def solve(a, b):</code> и на следующей строке <code>{code}</code>.
-  </p>
-  <p class="hint">
-    Режим «Кейсы»: после сохранения добавьте пары «вход → результат».
-    Режим «unittest»: впишите тесты в поле ниже.
-  </p>
+  <div class="panel">
+    <div class="panel-body">
+      <p class="hint">
+        Шаблон — неизменяемая часть: сюда пишутся импорты и заготовка.
+        Вместо <code>{code}</code> подставится код студента.
+        Например: <code>def solve(a, b):</code> и на следующей строке <code>{code}</code>.
+      </p>
+      <p class="hint">
+        Режим «Кейсы»: после сохранения добавьте пары «вход → результат».
+        Режим «unittest»: впишите тесты в поле ниже.
+      </p>
 
-  <form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Сохранить</button>
-    <a class="back" href="{% url 'manage_tasks' %}">Отмена</a>
-  </form>
-</div>
+      <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Сохранить</button>
+          <a href="{% url 'manage_tasks' %}">Отмена</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</main>
 {% endblock %}

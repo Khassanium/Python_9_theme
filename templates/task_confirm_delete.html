@@ -2,19 +2,29 @@
 
 {% block title %}Удалить задачу{% endblock %}
 
+{% block header %}
+<header class="topbar">
+  {% include "includes/logo.html" %}
+  <a href="{% url 'manage_tasks' %}">← Кабинет</a>
+  <span class="topbar-title">Удаление задачи</span>
+  {% include "includes/user_menu.html" with hide_cabinet=True %}
+</header>
+{% endblock %}
+
 {% block content %}
-<div class="card">
-  <header class="topbar">
-    <a class="back" href="{% url 'manage_tasks' %}">← Кабинет</a>
-    <h1>Удалить задачу?</h1>
-  </header>
-
-  <p>Задача «{{ task.title }}» будет удалена без возможности восстановления.</p>
-
-  <form method="post">
-    {% csrf_token %}
-    <button type="submit">Удалить</button>
-    <a class="back" href="{% url 'manage_tasks' %}">Отмена</a>
-  </form>
-</div>
+<main class="page">
+  <div class="panel">
+    <div class="panel-body">
+      <h1 style="font-size: 20px; margin-bottom: 10px;">Удалить задачу?</h1>
+      <p>Задача «{{ task.title }}» будет удалена без возможности восстановления.</p>
+      <form method="post">
+        {% csrf_token %}
+        <div class="form-actions">
+          <button type="submit" class="btn btn-danger">Удалить</button>
+          <a href="{% url 'manage_tasks' %}">Отмена</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</main>
 {% endblock %}

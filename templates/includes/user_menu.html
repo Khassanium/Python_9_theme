@@ -1,0 +1,9 @@
+{# правая часть верхней полосы. hide_cabinet=True — не показывать ссылку «Кабинет» (уже в кабинете). #}
+<div class="topbar-user">
+  {% if user.is_staff and not hide_cabinet %}<a href="{% url 'manage_tasks' %}">Кабинет</a>{% endif %}
+  <span class="user">{{ user.username }}</span>
+  <form method="post" action="{% url 'logout' %}">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-secondary btn-sm">Выйти</button>
+  </form>
+</div>

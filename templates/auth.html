@@ -1,34 +1,40 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}Вход{% endblock %}
 
 {% block content %}
-<div class="card auth">
-  <h1>Online-тестирование</h1>
+<main class="auth-page">
+  {# ascii-логотип лежит на заднем фоне, по центру страницы #}
+  {% include "includes/ascii_logo.html" %}
+  <div class="auth">
+    <h1><span class="logo">leetco<span>Py</span></span></h1>
 
-  <input type="radio" name="auth-tab" id="tab-login" class="tab-input" {% if not register_form.errors %}checked{% endif %}>
-  <input type="radio" name="auth-tab" id="tab-register" class="tab-input" {% if register_form.errors %}checked{% endif %}>
+    <input type="radio" name="auth-tab" id="tab-login" class="tab-input" {% if not register_form.errors %}checked{% endif %}>
+    <input type="radio" name="auth-tab" id="tab-register" class="tab-input" {% if register_form.errors %}checked{% endif %}>
 
-  <div class="tabs">
-    <label for="tab-login">Вход</label>
-    <label for="tab-register">Регистрация</label>
+    <div class="tabs">
+      <label for="tab-login">Вход</label>
+      <label for="tab-register">Регистрация</label>
+    </div>
+
+    <section class="auth-panel panel-login">
+      <form method="post" action="{% url 'login' %}">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <input type="hidden" name="next" value="{{ next }}">
+        <button type="submit" class="btn btn-primary btn-block">Войти</button>
+      </form>
+    </section>
+
+    <section class="auth-panel panel-register">
+      <form method="post" action="{% url 'register' %}">
+        {% csrf_token %}
+        {{ register_form.as_p }}
+        <button type="submit" class="btn btn-primary btn-block">Зарегистрироваться</button>
+      </form>
+    </section>
   </div>
-
-  <section class="panel panel-login">
-    <form method="post" action="{% url 'login' %}">
-      {% csrf_token %}
-      {{ form.as_p }}
-      <input type="hidden" name="next" value="{{ next }}">
-      <button type="submit">Войти</button>
-    </form>
-  </section>
-
-  <section class="panel panel-register">
-    <form method="post" action="{% url 'register' %}">
-      {% csrf_token %}
-      {{ register_form.as_p }}
-      <button type="submit">Зарегистрироваться</button>
-    </form>
-  </section>
-</div>
+</main>
+<script src="{% static 'js/ascii_logo.js' %}"></script>
 {% endblock %}
