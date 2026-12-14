@@ -31,6 +31,11 @@ class TaskForm(forms.ModelForm):
             ),
         }
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # отступы тела функции — часть кода, их нельзя обрезать
+        self.fields["starter_code"].strip = False
+
     def clean_code_template(self):
         template = self.cleaned_data["code_template"]
         if template.count("{code}") != 1:
