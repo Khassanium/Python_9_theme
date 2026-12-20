@@ -15,7 +15,8 @@ class TaskForm(forms.ModelForm):
             "code_template",
             "starter_code",
             "test_mode",
-            "function_name",
+            "memory_limit",
+            "time_limit",
             "test_code",
         ]
         widgets = {
@@ -38,19 +39,11 @@ class TaskForm(forms.ModelForm):
 
     def clean_code_template(self):
         template = self.cleaned_data["code_template"]
-        if template.count("{code}") != 1:
+        if template.count("{code}") < 1:
             raise forms.ValidationError(
-                "В шаблоне должно быть ровно одно место {code} для кода студента."
+                "В шаблоне должно быть хотя бы одно место {code} для кода студента."
             )
         return template
-
-    def clean_function_name(self):
-        name = self.cleaned_data["function_name"].strip()
-        if not name.isidentifier():
-            raise forms.ValidationError(
-                "Имя функции должно быть допустимым именем Python, например solve."
-            )
-        return name
 
     def clean_test_code(self):
         test_code = self.cleaned_data["test_code"].strip()
@@ -71,13 +64,27 @@ class TaskForm(forms.ModelForm):
             and not cleaned_data.get("test_code")
         ):
             self.add_error("test_code", "Для режима unittest нужны тесты.")
+
+        template = cleaned_data.get("code_template")
+        starter = cleaned_data.get("starter_code")
+        if template and starter is not None:
+            slots = template.count("{code}")
+            parts = Task.split_starter_code(starter)
+            # один разделитель уже даёт две части, значит разделитель использован
+            if slots > 0 and len(parts) > 1 and len(parts) != slots:
+                self.add_error(
+                    "starter_code",
+                    f"Частей начального кода ({len(parts)}) должно быть столько же, "
+                    f"сколько мест {{code}} в шаблоне ({slots}). "
+                    f"Разделяйте части строкой {Task.STARTER_SEPARATOR}.",
+                )
         return cleaned_data
 
 
 class TaskCaseForm(forms.ModelForm):
     class Meta:
         model = TaskCase
-        fields = ["input_data", "expected_output"]
+        fields = ["function_name", "input_data", "expected_output"]
         widgets = {
             "input_data": forms.Textarea(
                 attrs={"rows": 3, "class": "code", "spellcheck": "false"}
@@ -86,6 +93,14 @@ class TaskCaseForm(forms.ModelForm):
                 attrs={"rows": 3, "class": "code", "spellcheck": "false"}
             ),
         }
+
+    def clean_function_name(self):
+        name = self.cleaned_data["function_name"].strip()
+        if name and not name.isidentifier():
+            raise forms.ValidationError(
+                "Имя функции должно быть допустимым именем Python, например solve."
+            )
+        return name
 
     def clean_input_data(self):
         text = self.cleaned_data["input_data"].strip()

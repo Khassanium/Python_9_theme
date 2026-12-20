@@ -50,12 +50,6 @@ def main():
         print(f"Не удалось загрузить решение: {type(exc).__name__}: {exc}")
         return 1
 
-    try:
-        function = getattr(solution, config["function"])
-    except AttributeError:
-        print(f"В решении нет функции {config['function']}.")
-        return 1
-
     cases = config["cases"]
     if not cases:
         print("В задаче нет тест-кейсов.")
@@ -63,6 +57,13 @@ def main():
 
     passed = 0
     for number, case in enumerate(cases, 1):
+        function_name = case.get("function") or config["function"]
+        try:
+            function = getattr(solution, function_name)
+        except AttributeError:
+            print(f"Тест {number}: в решении нет функции {function_name}.")
+            continue
+
         try:
             args = parse_args(case["input"])
             result = function(*args)
@@ -71,11 +72,13 @@ def main():
                 passed += 1
             else:
                 print(f"Тест {number}: провал")
+                print(f"  функция: {function_name}")
                 print(f"  вход: {case['input']}")
                 print(f"  ожидалось: {case['output']}")
                 print(f"  получено: {result!r}")
         except Exception as exc:
             print(f"Тест {number}: ошибка {type(exc).__name__}: {exc}")
+            print(f"  функция: {function_name}")
 
     print(f"Пройдено {passed} из {len(cases)}.")
     return 0 if passed == len(cases) else 1
@@ -121,7 +124,7 @@ def _parse_failure(output):
     return details or "Проверка завершилась с ошибкой."
 
 
-def _docker_command(tmp, name, inner_command):
+def _docker_command(tmp, name, inner_command, memory_limit, time_limit):
     return [
         "docker",
         "run",
@@ -137,7 +140,7 @@ def _docker_command(tmp, name, inner_command):
         "--user",
         "65534:65534",
         "--memory",
-        settings.JUDGE_MEMORY,
+        f"{memory_limit}m",
         "--cpus",
         "1",
         "--pids-limit",
@@ -153,13 +156,13 @@ def _docker_command(tmp, name, inner_command):
         "/work",
         settings.JUDGE_IMAGE,
         "timeout",
-        str(settings.JUDGE_TIMEOUT),
+        str(time_limit),
         *inner_command,
     ]
 
 
-def _run_container(tmp, name, inner_command):
-    command = _docker_command(tmp, name, inner_command)
+def _run_container(tmp, name, inner_command, memory_limit, time_limit):
+    command = _docker_command(tmp, name, inner_command, memory_limit, time_limit)
     try:
         process = subprocess.run(
             command,
@@ -167,7 +170,7 @@ def _run_container(tmp, name, inner_command):
             text=True,
             encoding="utf-8",
             errors="replace",
-            timeout=settings.JUDGE_TIMEOUT + 5,
+            timeout=time_limit + 5,
         )
     except FileNotFoundError:
         return None, {"status": "unavailable", "details": "Docker не установлен или не запущен."}
@@ -175,21 +178,21 @@ def _run_container(tmp, name, inner_command):
         subprocess.run(["docker", "kill", name], capture_output=True)
         return None, {
             "status": "error",
-            "details": f"Превышено время выполнения ({settings.JUDGE_TIMEOUT} с).",
+            "details": f"Превышено время выполнения ({time_limit} с).",
         }
     return process, None
 
 
-def _container_error(process):
+def _container_error(process, memory_limit, time_limit):
     if process.returncode == 124:
         return {
             "status": "error",
-            "details": f"Превышено время выполнения ({settings.JUDGE_TIMEOUT} с).",
+            "details": f"Превышено время выполнения ({time_limit} с).",
         }
     if process.returncode == 137:
         return {
             "status": "error",
-            "details": f"Превышен лимит памяти ({settings.JUDGE_MEMORY}).",
+            "details": f"Превышен лимит памяти ({memory_limit} МБ).",
         }
     if process.returncode == 125:
         return {"status": "unavailable", "details": "Проверка недоступна: Docker не запущен."}
@@ -197,7 +200,9 @@ def _container_error(process):
 
 
 def _run_cases(full_code, task):
-    cases = list(task.cases.values("input_data", "expected_output"))
+    cases = list(
+        task.cases.values("function_name", "input_data", "expected_output")
+    )
     if not cases:
         return {"status": "error", "details": "В задаче нет тест-кейсов."}
 
@@ -209,7 +214,11 @@ def _run_cases(full_code, task):
         config = {
             "function": task.function_name,
             "cases": [
-                {"input": case["input_data"], "output": case["expected_output"]}
+                {
+                    "function": case["function_name"] or task.function_name,
+                    "input": case["input_data"],
+                    "output": case["expected_output"],
+                }
                 for case in cases
             ],
         }
@@ -217,12 +226,18 @@ def _run_cases(full_code, task):
             json.dumps(config, ensure_ascii=False), encoding="utf-8"
         )
         Path(tmp, "run_cases.py").write_text(CASE_RUNNER, encoding="utf-8")
-        process, error = _run_container(tmp, name, ["python", "run_cases.py"])
+        process, error = _run_container(
+            tmp,
+            name,
+            ["python", "run_cases.py"],
+            task.memory_limit,
+            task.time_limit,
+        )
         if error:
             return error
 
     output = (process.stdout + "\n" + process.stderr).strip()
-    error = _container_error(process)
+    error = _container_error(process, task.memory_limit, task.time_limit)
     if error:
         return error
     if process.returncode == 0:
@@ -230,7 +245,8 @@ def _run_cases(full_code, task):
     return {"status": "fail", "details": output or "Проверка завершилась с ошибкой."}
 
 
-def _run_unittest(full_code, test_code):
+def _run_unittest(full_code, task):
+    test_code = task.test_code
     if not test_code.strip():
         return {"status": "error", "details": "В задаче нет unittest-тестов."}
 
@@ -244,12 +260,14 @@ def _run_unittest(full_code, test_code):
             tmp,
             name,
             ["python", "-m", "unittest", "-v", "test_solution"],
+            task.memory_limit,
+            task.time_limit,
         )
         if error:
             return error
 
     output = (process.stdout + "\n" + process.stderr).strip()
-    error = _container_error(process)
+    error = _container_error(process, task.memory_limit, task.time_limit)
     if error:
         return error
     if process.returncode == 0:
@@ -261,18 +279,30 @@ def _run_unittest(full_code, test_code):
     return {"status": "fail", "details": _parse_failure(output)}
 
 
-def run_tests(student_code, task):
-    if "{code}" not in task.code_template:
+def run_tests(student_codes, task):
+    slot_count = task.code_template.count("{code}")
+    if slot_count == 0:
         return {
             "status": "error",
             "details": "В задании неверно настроен шаблон: нет места {code} для кода студента.",
         }
 
-    restriction = _restriction_error(student_code)
-    if restriction:
-        return {"status": "error", "details": restriction}
+    if isinstance(student_codes, str):
+        student_codes = [student_codes]
+    if len(student_codes) != slot_count:
+        return {
+            "status": "error",
+            "details": "Количество фрагментов кода не совпадает с шаблоном задания.",
+        }
 
-    full_code = task.build_code(student_code)
+    for number, student_code in enumerate(student_codes, 1):
+        restriction = _restriction_error(student_code)
+        if restriction:
+            if slot_count > 1:
+                restriction = f"Фрагмент {number}: {restriction}"
+            return {"status": "error", "details": restriction}
+
+    full_code = task.build_code(student_codes)
     if task.test_mode == task.MODE_CASES:
         return _run_cases(full_code, task)
-    return _run_unittest(full_code, task.test_code)
+    return _run_unittest(full_code, task)

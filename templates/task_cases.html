@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}Тест-кейсы{% endblock %}
 
@@ -18,6 +19,9 @@
   </div>
 
   <p class="hint">
+    Функция — имя функции из решения, которую проверяет кейс.
+    Если поле не заполнить, используется функция по умолчанию:
+    <code>{{ task.function_name }}</code>.
     Входные данные — аргументы функции через запятую. Например: <code>10, 2</code>.
     Можно использовать <code>lambda</code>: <code>lambda x: x - 2, 0, 5</code>.
     Ожидаемый результат сравнивается как текст, а числа — с точностью 1e-6.
@@ -26,6 +30,10 @@
   <div class="panel">
     {% for case in cases %}
       <div class="case-row">
+        <div class="case-field case-field-function">
+          <span class="case-label">Функция</span>
+          <pre class="immutable-code">{{ case.function_name|default:task.function_name }}</pre>
+        </div>
         <div class="case-field">
           <span class="case-label">Вход</span>
           <pre class="immutable-code">{{ case.input_data|default:"(без аргументов)" }}</pre>
@@ -49,10 +57,21 @@
     <div class="panel-body">
       <form method="post">
         {% csrf_token %}
-        {{ form.as_p }}
+        {{ form.non_field_errors }}
+        {% for field in form %}
+          <div class="form-field">
+            {{ field.errors }}
+            {{ field.label_tag }}
+            {{ field }}
+            {% if field.help_text %}
+              <span class="helptext"{% if field.auto_id %} id="{{ field.auto_id }}_helptext"{% endif %}>{{ field.help_text|safe }}</span>
+            {% endif %}
+          </div>
+        {% endfor %}
         <button type="submit" class="btn btn-primary">Добавить кейс</button>
       </form>
     </div>
   </div>
 </main>
+<script src="{% static 'js/code_editor.js' %}"></script>
 {% endblock %}

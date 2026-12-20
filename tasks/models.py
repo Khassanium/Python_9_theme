@@ -1,3 +1,4 @@
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
 
@@ -14,6 +15,7 @@ class Section(models.Model):
 
 
 class Task(models.Model):
+    STARTER_SEPARATOR = "# ---"
     MODE_CASES = "cases"
     MODE_UNITTEST = "unittest"
     TEST_MODE_CHOICES = [
@@ -27,7 +29,10 @@ class Task(models.Model):
     code_template = models.TextField(
         "Шаблон кода",
         default="{code}",
-        help_text="Неизменяемая часть задания. Вместо {code} подставится код студента.",
+        help_text=(
+            "Неизменяемые части задания. Вместо каждого {code} подставится "
+            "отдельное поле для кода студента."
+        ),
     )
     starter_code = models.TextField("Начальный код студента", blank=True)
     test_mode = models.CharField(
@@ -40,9 +45,24 @@ class Task(models.Model):
         "Имя функции",
         max_length=100,
         default="solve",
-        help_text="Имя функции из шаблона, которую вызывают тест-кейсы. Например: solve.",
+        help_text=(
+            "Функция по умолчанию для тест-кейсов. Например: solve. "
+            "У кейса можно указать свою функцию."
+        ),
     )
     test_code = models.TextField("Тесты (unittest)", blank=True)
+    memory_limit = models.PositiveSmallIntegerField(
+        "Лимит памяти, МБ",
+        default=128,
+        validators=[MinValueValidator(32), MaxValueValidator(1024)],
+        help_text="Сколько памяти разрешено программе студента. От 32 до 1024 МБ.",
+    )
+    time_limit = models.PositiveSmallIntegerField(
+        "Лимит времени, сек",
+        default=5,
+        validators=[MinValueValidator(1), MaxValueValidator(60)],
+        help_text="Сколько секунд даётся на выполнение проверки. От 1 до 60.",
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -52,22 +72,73 @@ class Task(models.Model):
         return self.title
 
     @property
-    def template_prefix(self):
-        """Часть шаблона до места {code} — показывается студенту как есть."""
-        return self.code_template.partition("{code}")[0]
+    def slot_count(self):
+        """Сколько мест {code} (полей для кода студента) в шаблоне."""
+        return self.code_template.count("{code}")
 
-    @property
-    def template_suffix(self):
-        """Часть шаблона после места {code}."""
-        return self.code_template.partition("{code}")[2]
+    @staticmethod
+    def split_starter_code(text):
+        """Делит начальный код на части по строке-разделителю # ---."""
+        lines = text.splitlines()
+        if not any(line.strip() == Task.STARTER_SEPARATOR for line in lines):
+            return [text]
 
-    def build_code(self, student_code):
-        """Собирает итоговый код: шаблон + код студента вместо {code}."""
-        return self.code_template.replace("{code}", student_code)
+        parts = [[]]
+        for line in lines:
+            if line.strip() == Task.STARTER_SEPARATOR:
+                parts.append([])
+            else:
+                parts[-1].append(line)
+        return ["\n".join(part) for part in parts]
+
+    def starter_parts(self):
+        """Начальный код для каждого поля студента."""
+        parts = self.split_starter_code(self.starter_code)
+        if len(parts) == 1:
+            parts += [""] * max(self.slot_count - 1, 0)
+        return parts
+
+    def editor_blocks(self):
+        """Блоки редактора по порядку: неизменяемый текст и поля студента."""
+        fixed_parts = self.code_template.split("{code}")
+        starters = self.starter_parts()
+        blocks = []
+        for index, fixed in enumerate(fixed_parts):
+            if fixed:
+                blocks.append({"type": "fixed", "text": fixed})
+            if index < len(fixed_parts) - 1:
+                blocks.append(
+                    {
+                        "type": "slot",
+                        "number": index + 1,
+                        "text": starters[index] if index < len(starters) else "",
+                    }
+                )
+        return blocks
+
+    def build_code(self, student_parts):
+        """Подставляет фрагменты студента вместо {code} по порядку."""
+        if isinstance(student_parts, str):
+            student_parts = [student_parts]
+
+        fixed_parts = self.code_template.split("{code}")
+        if len(student_parts) != len(fixed_parts) - 1:
+            raise ValueError("Количество фрагментов кода не совпадает с шаблоном.")
+
+        code = fixed_parts[0]
+        for index, student_code in enumerate(student_parts):
+            code += student_code + fixed_parts[index + 1]
+        return code
 
 
 class TaskCase(models.Model):
     task = models.ForeignKey(Task, on_delete=models.CASCADE, related_name="cases")
+    function_name = models.CharField(
+        "Функция",
+        max_length=100,
+        blank=True,
+        help_text="Имя проверяемой функции. Если не указать, используется функция из задачи.",
+    )
     input_data = models.TextField(
         "Входные данные",
         blank=True,

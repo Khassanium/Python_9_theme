@@ -36,15 +36,22 @@
         <div class="console console-editor">
           <div class="console-head">
             <span class="dots" aria-hidden="true"><span></span><span></span><span></span></span>
-            <label class="console-title" for="code-{{ task.id }}">Код</label>
+            <span class="console-title">Код</span>
             <button type="submit" class="btn btn-primary btn-sm">▶ Проверить</button>
           </div>
-          {% if task.template_prefix or task.template_suffix %}
+          {% if task.code_template != "{code}" %}
             <p class="hint hint-inline">Серые блоки — неизменяемая часть, она добавится к коду автоматически.</p>
           {% endif %}
-          {% if task.template_prefix %}<pre class="immutable-code">{{ task.template_prefix }}</pre>{% endif %}
-          <textarea id="code-{{ task.id }}" name="code" spellcheck="false" autocomplete="off">{{ task.starter_code }}</textarea>
-          {% if task.template_suffix %}<pre class="immutable-code">{{ task.template_suffix }}</pre>{% endif %}
+          {% for block in task.editor_blocks %}
+            {% if block.type == "fixed" %}
+              <pre class="immutable-code">{{ block.text }}</pre>
+            {% else %}
+              <div class="code-editor">
+                <pre class="code-highlight" aria-hidden="true"><code></code></pre>
+                <textarea id="code-{{ task.id }}-{{ block.number }}" name="code" wrap="off" spellcheck="false" autocomplete="off" aria-label="Код студента, часть {{ block.number }}">{{ block.text }}</textarea>
+              </div>
+            {% endif %}
+          {% endfor %}
         </div>
 
         <div class="console result-box">
@@ -66,4 +73,5 @@
   </main>
 {% endif %}
 <script src="{% static 'js/judge.js' %}"></script>
+<script src="{% static 'js/code_editor.js' %}"></script>
 {% endblock %}

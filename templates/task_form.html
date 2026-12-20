@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}{{ page_title }}{% endblock %}
 
@@ -21,17 +22,35 @@
     <div class="panel-body">
       <p class="hint">
         Шаблон — неизменяемая часть: сюда пишутся импорты и заготовка.
-        Вместо <code>{code}</code> подставится код студента.
-        Например: <code>def solve(a, b):</code> и на следующей строке <code>{code}</code>.
+        Вместо каждого <code>{code}</code> подставится отдельное поле для кода студента;
+        мест <code>{code}</code> в шаблоне может быть несколько.
+        Например: <code>def solve(a, b):</code> и на следующей строке <code>{code}</code>,
+        а ниже — ещё одна неизменяемая часть и ещё один <code>{code}</code>.
+      </p>
+      <p class="hint">
+        Начальный код для нескольких полей разделяйте строкой <code># ---</code>.
+        Если разделителя нет, начальный код попадёт в первое поле.
       </p>
       <p class="hint">
         Режим «Кейсы»: после сохранения добавьте пары «вход → результат».
-        Режим «unittest»: впишите тесты в поле ниже.
+        У каждого кейса можно указать свою функцию; если не указывать — используется
+        функция по умолчанию (<code>{{ form.instance.function_name }}</code>).
+        Режим «unittest»: впишите тесты в появившемся поле.
       </p>
 
       <form method="post">
         {% csrf_token %}
-        {{ form.as_p }}
+        {{ form.non_field_errors }}
+        {% for field in form %}
+          <div class="form-field"{% if field.name == "test_code" %} id="test-code-field"{% if form.test_mode.value != "unittest" %} hidden{% endif %}{% endif %}>
+            {{ field.errors }}
+            {{ field.label_tag }}
+            {{ field }}
+            {% if field.help_text %}
+              <span class="helptext"{% if field.auto_id %} id="{{ field.auto_id }}_helptext"{% endif %}>{{ field.help_text|safe }}</span>
+            {% endif %}
+          </div>
+        {% endfor %}
         <div class="form-actions">
           <button type="submit" class="btn btn-primary">Сохранить</button>
           <a href="{% url 'manage_tasks' %}">Отмена</a>
@@ -40,4 +59,6 @@
     </div>
   </div>
 </main>
+<script src="{% static 'js/task_form.js' %}"></script>
+<script src="{% static 'js/code_editor.js' %}"></script>
 {% endblock %}

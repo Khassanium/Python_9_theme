@@ -126,8 +126,6 @@ LOGIN_REDIRECT_URL = 'home'
 LOGOUT_REDIRECT_URL = 'login'
 
 JUDGE_IMAGE = os.getenv('JUDGE_IMAGE', 'judge-python')
-JUDGE_TIMEOUT = 5
-JUDGE_MEMORY = '128m'
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field

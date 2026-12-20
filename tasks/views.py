@@ -29,10 +29,10 @@ def section(request, slug):
 @require_POST
 def check(request, task_id):
     task = get_object_or_404(Task, pk=task_id)
-    code = request.POST.get("code", "")
-    if not code.strip():
+    codes = request.POST.getlist("code")
+    if not any(code.strip() for code in codes):
         return JsonResponse({"status": "error", "details": "Введите код."})
-    return JsonResponse(run_tests(code, task))
+    return JsonResponse(run_tests(codes, task))
 
 
 @staff_member_required(login_url="login")
