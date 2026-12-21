@@ -18,16 +18,20 @@
 
   {% if sections %}
     <div class="panel">
-      <table class="table">
+      <table class="table table-clickable">
         <thead>
-          <tr><th>Название</th><th class="num">Задач</th><th></th></tr>
+          <tr><th>Название</th><th class="num">Решено</th></tr>
         </thead>
         <tbody>
           {% for section in sections %}
             <tr>
-              <td><a class="row-link" href="{% url 'section' section.slug %}">{{ section.name }}</a></td>
-              <td class="num">{{ section.tasks.count }}</td>
-                <td class="arrow" aria-hidden="true"></td>
+              {% url 'section' section.slug as section_url %}
+              <td><a class="row-link cell-link" href="{{ section_url }}">{{ section.name }}</a></td>
+              <td class="num">
+                <a class="cell-link" href="{{ section_url }}" tabindex="-1" aria-hidden="true">
+                  <span class="progress-text{% if section.task_count and section.solved_count == section.task_count %} done{% endif %}">{{ section.solved_count }} / {{ section.task_count }}</span>
+                </a>
+              </td>
             </tr>
           {% endfor %}
         </tbody>

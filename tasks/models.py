@@ -152,3 +152,42 @@ class TaskCase(models.Model):
 
     def __str__(self):
         return f"{self.task.title}: {self.input_data[:50]}"
+
+
+class Submission(models.Model):
+    """Одна отправка решения студентом на проверку."""
+
+    STATUS_OK = "ok"
+    STATUS_FAIL = "fail"
+    STATUS_ERROR = "error"
+    STATUS_CHOICES = [
+        (STATUS_OK, "Решено"),
+        (STATUS_FAIL, "Не пройдено"),
+        (STATUS_ERROR, "Ошибка"),
+    ]
+
+    user = models.ForeignKey(
+        "auth.User", on_delete=models.CASCADE, related_name="submissions"
+    )
+    task = models.ForeignKey(Task, on_delete=models.CASCADE, related_name="submissions")
+    code = models.TextField(
+        "Код",
+        help_text="Фрагменты кода студента, разделённые строкой # ---.",
+    )
+    status = models.CharField("Результат", max_length=20, choices=STATUS_CHOICES)
+    details = models.TextField("Вывод проверки", blank=True)
+    created_at = models.DateTimeField("Отправлено", auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+        indexes = [models.Index(fields=["user", "task", "status"])]
+        verbose_name = "попытка"
+        verbose_name_plural = "попытки"
+
+    def __str__(self):
+        return f"{self.user} · {self.task} · {self.get_status_display()}"
+
+    @staticmethod
+    def join_parts(parts):
+        """Склеивает фрагменты кода студента в одну строку для хранения."""
+        return f"\n{Task.STARTER_SEPARATOR}\n".join(parts)

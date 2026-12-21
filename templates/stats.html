@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Статистика{% endblock %}
+
+{% block header %}
+<header class="topbar">
+  {% include "includes/logo.html" %}
+  <a href="{% url 'manage_tasks' %}">← Кабинет</a>
+  <span class="topbar-title">Статистика</span>
+  {% include "includes/user_menu.html" %}
+</header>
+{% endblock %}
+
+{% block content %}
+<main class="page">
+  <div class="page-head">
+    <h1>Статистика</h1>
+  </div>
+
+  <div class="stat-cards">
+    <div class="stat-card"><span class="stat-value">{{ students|length }}</span><span class="stat-label">студентов</span></div>
+    <div class="stat-card"><span class="stat-value">{{ task_total }}</span><span class="stat-label">задач</span></div>
+    <div class="stat-card"><span class="stat-value">{{ attempt_total }}</span><span class="stat-label">попыток</span></div>
+  </div>
+
+  <h2 class="section-title">По задачам</h2>
+  {% if tasks %}
+    <div class="panel">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Задача</th>
+            <th class="num">Пытались</th>
+            <th class="num">Решили</th>
+            <th class="num">Успех</th>
+            <th class="num">Попыток</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for task in tasks %}
+            <tr>
+              <td>
+                <a class="row-link" href="{% url 'stats_task' task.id %}">{{ task.title }}</a>
+                <div class="hint">{{ task.section.name }}</div>
+              </td>
+              <td class="num">{{ task.tried }}</td>
+              <td class="num">{{ task.solved }}</td>
+              <td class="num">
+                {% if task.success_rate is None %}—{% else %}
+                  <span class="rate{% if task.success_rate < 50 %} rate-low{% endif %}">{{ task.success_rate }}%</span>
+                {% endif %}
+              </td>
+              <td class="num">{{ task.attempts }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="hint">«Успех» — доля решивших среди тех, кто пытался. Низкий процент — повод проверить условие и тесты.</p>
+  {% else %}
+    <p class="empty">Задач пока нет.</p>
+  {% endif %}
+
+  <h2 class="section-title">По студентам</h2>
+  {% if students %}
+    <div class="panel">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Студент</th>
+            <th class="num">Решено</th>
+            <th class="num">Попыток</th>
+            <th>Последняя попытка</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for student in students %}
+            <tr>
+              <td><a class="row-link" href="{% url 'stats_user' student.id %}">{{ student.username }}</a></td>
+              <td class="num">{{ student.solved }} / {{ task_total }}</td>
+              <td class="num">{{ student.attempts }}</td>
+              <td class="hint">{{ student.last_attempt|date:"d.m.Y H:i"|default:"—" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="empty">Студентов пока нет.</p>
+  {% endif %}
+</main>
+{% endblock %}

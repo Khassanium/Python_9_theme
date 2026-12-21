@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Статистика: {{ task.title }}{% endblock %}
+
+{% block header %}
+<header class="topbar">
+  {% include "includes/logo.html" %}
+  <a href="{% url 'stats' %}">← Статистика</a>
+  <span class="topbar-title">{{ task.title }}</span>
+  {% include "includes/user_menu.html" %}
+</header>
+{% endblock %}
+
+{% block content %}
+<main class="page">
+  <div class="page-head">
+    <h1>{{ task.title }}</h1>
+    <span class="hint">{{ task.section.name }}</span>
+    <a class="btn btn-secondary" href="{% url 'task_edit' task.id %}">Изменить задачу</a>
+  </div>
+
+  <h2 class="section-title">Студенты</h2>
+  {% if students %}
+    <div class="panel">
+      <table class="table">
+        <thead>
+          <tr><th>Студент</th><th>Статус</th><th class="num">Попыток</th><th>Последняя попытка</th></tr>
+        </thead>
+        <tbody>
+          {% for student in students %}
+            <tr>
+              <td><a class="row-link" href="{% url 'stats_user' student.id %}">{{ student.username }}</a></td>
+              <td>
+                {% if student.solved %}<span class="status status-ok">Решено</span>
+                {% else %}<span class="status status-fail">Не решено</span>{% endif %}
+              </td>
+              <td class="num">{{ student.attempts }}</td>
+              <td class="hint">{{ student.last_attempt|date:"d.m.Y H:i" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="empty">Эту задачу ещё никто не отправлял.</p>
+  {% endif %}
+
+  <h2 class="section-title">Попытки</h2>
+  {% include "includes/submission_list.html" with show_user=True user_links=True %}
+</main>
+{% endblock %}

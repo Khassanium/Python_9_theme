@@ -1,0 +1,36 @@
+{# список попыток. show_user — колонка «Студент», show_task — колонка «Задача», user_links — ссылки на статистику студента #}
+{% if submissions %}
+  <div class="submission-list">
+    {% for item in submissions %}
+      <details class="submission">
+        <summary>
+          <span class="status status-{{ item.status }}">{{ item.get_status_display }}</span>
+          {% if show_task %}
+            <span class="submission-task">{{ item.task.section.name }} · {{ item.task.title }}</span>
+          {% endif %}
+          {% if show_user %}
+            {% if user_links %}
+              <a class="submission-user" href="{% url 'stats_user' item.user_id %}">{{ item.user.username }}</a>
+            {% else %}
+              <span class="submission-user">{{ item.user.username }}</span>
+            {% endif %}
+          {% endif %}
+          <time class="submission-time" datetime="{{ item.created_at|date:'c' }}">{{ item.created_at|date:"d.m.Y H:i" }}</time>
+        </summary>
+        <div class="submission-body">
+          <div class="case-label">Код</div>
+          <pre class="immutable-code">{{ item.code }}</pre>
+          {% if item.details %}
+            <div class="case-label">Вывод проверки</div>
+            <pre class="submission-output status-text-{{ item.status }}">{{ item.details }}</pre>
+          {% endif %}
+        </div>
+      </details>
+    {% endfor %}
+  </div>
+  {% if total > submissions|length %}
+    <p class="hint">Показаны последние {{ submissions|length }} из {{ total }}.</p>
+  {% endif %}
+{% else %}
+  <p class="empty">Попыток пока нет.</p>
+{% endif %}

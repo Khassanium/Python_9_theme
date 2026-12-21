@@ -8,9 +8,10 @@
   {% include "includes/logo.html" %}
   <a href="{% url 'home' %}">← Разделы</a>
   <span class="topbar-title">{{ section.name }}</span>
+  {% if tasks %}<span class="hint" id="section-progress" data-total="{{ tasks|length }}">Решено {{ solved_count }} / {{ tasks|length }}</span>{% endif %}
   <nav class="topbar-center" aria-label="Задачи раздела">
     {% for task in tasks %}
-      <button type="button" class="task-tab{% if forloop.first %} active{% endif %}" data-task="{{ task.id }}" title="{{ task.title }}">{{ forloop.counter }}</button>
+      <button type="button" class="task-tab{% if forloop.first %} active{% endif %}{% if task.is_solved %} solved{% endif %}" data-task="{{ task.id }}" title="{{ task.title }}{% if task.is_solved %} — решено{% endif %}">{{ forloop.counter }}</button>
     {% endfor %}
   </nav>
   {% include "includes/user_menu.html" %}
@@ -26,6 +27,10 @@
         <div class="panel-head">Описание</div>
         <div class="panel-body">
           <h1>{{ task.title }}</h1>
+          <p class="task-meta">
+            <span class="status status-ok solved-badge"{% if not task.is_solved %} hidden{% endif %}>Решено</span>
+            <a class="history-link" href="{% url 'history' %}?task={{ task.id }}">Мои попытки: <span class="attempt-count">{{ task.attempt_count }}</span></a>
+          </p>
           <div class="description">{{ task.description|linebreaks }}</div>
         </div>
       </div>

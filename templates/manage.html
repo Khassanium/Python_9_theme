@@ -15,6 +15,7 @@
 <main class="page">
   <div class="page-head">
     <h1>Задачи</h1>
+    <a class="btn btn-secondary btn-stats" href="{% url 'stats' %}">Статистика</a>
     <a class="btn btn-primary" href="{% url 'task_create' %}">+ Новая задача</a>
   </div>
 
@@ -36,6 +37,7 @@
                     {% if task.test_mode == "cases" %}
                       <a href="{% url 'task_cases' task.id %}">Кейсы ({{ task.cases.count }})</a>
                     {% endif %}
+                    <a href="{% url 'stats_task' task.id %}">Статистика</a>
                     <a href="{% url 'task_edit' task.id %}">Изменить</a>
                     <a class="danger" href="{% url 'task_delete' task.id %}">Удалить</a>
                   </td>

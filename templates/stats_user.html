@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Статистика: {{ student.username }}{% endblock %}
+
+{% block header %}
+<header class="topbar">
+  {% include "includes/logo.html" %}
+  <a href="{% url 'stats' %}">← Статистика</a>
+  <span class="topbar-title">{{ student.username }}</span>
+  {% include "includes/user_menu.html" %}
+</header>
+{% endblock %}
+
+{% block content %}
+<main class="page">
+  <div class="page-head">
+    <h1>{{ student.username }}</h1>
+    <span class="hint">Решено задач: {{ solved_ids|length }} · попыток: {{ total }}</span>
+  </div>
+
+  {% include "includes/submission_list.html" with show_task=True %}
+</main>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Мои попытки{% endblock %}
+
+{% block header %}
+<header class="topbar">
+  {% include "includes/logo.html" %}
+  {% if task %}
+    <a href="{% url 'section' task.section.slug %}">← {{ task.section.name }}</a>
+  {% else %}
+    <a href="{% url 'home' %}">← Разделы</a>
+  {% endif %}
+  <span class="topbar-title">Мои попытки</span>
+  {% include "includes/user_menu.html" with hide_history=True %}
+</header>
+{% endblock %}
+
+{% block content %}
+<main class="page">
+  <div class="page-head">
+    {% if task %}
+      <h1>{{ task.title }}</h1>
+      {% if task.id in solved_ids %}<span class="status status-ok">Решено</span>{% endif %}
+      <a class="btn btn-secondary" href="{% url 'history' %}">Все попытки</a>
+    {% else %}
+      <h1>Мои попытки</h1>
+      <span class="hint">Решено задач: {{ solved_ids|length }}</span>
+    {% endif %}
+  </div>
+
+  {% include "includes/submission_list.html" with show_task=True %}
+</main>
+{% endblock %}
