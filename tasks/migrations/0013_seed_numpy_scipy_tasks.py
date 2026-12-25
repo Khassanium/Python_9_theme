@@ -1,9 +1,320 @@
 from django.db import migrations
 
-SECTION = {'name': '╨з╨╕╤Б╨╗╨╡╨╜╨╜╤Л╨╡ ╨▓╤Л╤З╨╕╤Б╨╗╨╡╨╜╨╕╤П Numpy/Scipy', 'slug': 'python_numpy_scipy', 'order': 0}
+SECTION = {'name': 'Численные вычисления Numpy/Scipy', 'slug': 'python_numpy_scipy', 'order': 0}
 
-TASKS = [{'title': 'analyze тАФ ╤Б╤В╨░╤В╨╕╤Б╤В╨╕╨║╨╕ ╨╝╨░╤Б╤Б╨╕╨▓╨░', 'description': '╨Т╨░╨╝ ╨╜╨╡╨╛╨▒╤Е╨╛╨┤╨╕╨╝╨╛ ╤А╨╡╨░╨╗╨╕╨╖╨╛╨▓╨░╤В╤М ╤Д╤Г╨╜╨║╤Ж╨╕╤О analyze(arr), ╨║╨╛╤В╨╛╤А╨░╤П ╨┐╤А╨╕╨╜╨╕╨╝╨░╨╡╤В ╤Б╨┐╨╕╤Б╨╛╨║ ╤З╨╕╤Б╨╡╨╗ ╨╕ ╨▓╨╛╨╖╨▓╤А╨░╤Й╨░╨╡╤В ╤Б╨╗╨╛╨▓╨░╤А╤М ╤Б ╨║╨╗╤О╤З╨░╨╝╨╕ mean, median, std. ╨Ч╨╜╨░╤З╨╡╨╜╨╕╤П ╨┤╨╛╨╗╨╢╨╜╤Л ╤Б╨╛╨╛╤В╨▓╨╡╤В╤Б╤В╨▓╨╛╨▓╨░╤В╤М ╤Б╤А╨╡╨┤╨╜╨╡╨╝╤Г ╨░╤А╨╕╤Д╨╝╨╡╤В╨╕╤З╨╡╤Б╨║╨╛╨╝╤Г, ╨╝╨╡╨┤╨╕╨░╨╜╨╡ ╨╕ ╤Б╤В╨░╨╜╨┤╨░╤А╤В╨╜╨╛╨╝╤Г ╨╛╤В╨║╨╗╨╛╨╜╨╡╨╜╨╕╤О ╨┐╨╛ ╨│╨╡╨╜╨╡╤А╨░╨╗╤М╨╜╨╛╨╣ ╤Б╨╛╨▓╨╛╨║╤Г╨┐╨╜╨╛╤Б╤В╨╕. ╨Ф╨╗╤П ╨▓╤Л╤З╨╕╤Б╨╗╨╡╨╜╨╕╨╣ ╨╕╤Б╨┐╨╛╨╗╤М╨╖╤Г╨╣╤В╨╡ ╨▒╨╕╨▒╨╗╨╕╨╛╤В╨╡╨║╤Г numpy. ╨Т╤Е╨╛╨┤╨╜╨╛╨╣ ╤Б╨┐╨╕╤Б╨╛╨║ ╨▓╤Б╨╡╨│╨┤╨░ ╨╜╨╡╨┐╤Г╤Б╤В╨╛╨╣.', 'code_template': 'import numpy as np\r\ndef analyze(arr):\r\n{code}', 'starter_code': '...', 'test_mode': 'unittest', 'function_name': 'solve', 'test_code': "import unittest\r\nimport numpy as np\r\nfrom solution import analyze\r\n\r\nclass TestAnalyze(unittest.TestCase):\r\n    def test_basic(self):\r\n        r = analyze([1, 2, 3, 4, 5])\r\n        self.assertAlmostEqual(r['mean'], 3.0)\r\n        self.assertAlmostEqual(r['median'], 3.0)\r\n        self.assertAlmostEqual(r['std'], float(np.std([1, 2, 3, 4, 5])))\r\n\r\n    def test_even(self):\r\n        r = analyze([1, 2, 3, 4])\r\n        self.assertAlmostEqual(r['mean'], 2.5)\r\n        self.assertAlmostEqual(r['median'], 2.5)\r\n        self.assertAlmostEqual(r['std'], float(np.std([1, 2, 3, 4])))\r\n\r\n    def test_single(self):\r\n        r = analyze([5.0])\r\n        self.assertAlmostEqual(r['mean'], 5.0)\r\n        self.assertAlmostEqual(r['median'], 5.0)\r\n        self.assertAlmostEqual(r['std'], 0.0)\r\n\r\n    def test_negative(self):\r\n        r = analyze([-3, -2, -1, 0, 1])\r\n        self.assertAlmostEqual(r['mean'], -1.0)\r\n        self.assertAlmostEqual(r['median'], -1.0)\r\n        self.assertAlmostEqual(r['std'], float(np.std([-3, -2, -1, 0, 1])))\r\n\r\n    def test_keys(self):\r\n        r = analyze([1, 2, 3])\r\n        self.assertEqual(set(r.keys()), {'mean', 'median', 'std'})\r\n\r\n\r\nif __name__ == '__main__':\r\n    unittest.main()", 'memory_limit': 128, 'time_limit': 5, 'cases': []}, {'title': 'normalize тАФ z-╨╜╨╛╤А╨╝╨░╨╗╨╕╨╖╨░╤Ж╨╕╤П ╨╝╨░╤Б╤Б╨╕╨▓╨░', 'description': '╨Т╨░╨╝ ╨╜╨╡╨╛╨▒╤Е╨╛╨┤╨╕╨╝╨╛ ╤А╨╡╨░╨╗╨╕╨╖╨╛╨▓╨░╤В╤М ╤Д╤Г╨╜╨║╤Ж╨╕╤О normalize(arr), ╨║╨╛╤В╨╛╤А╨░╤П ╨┐╤А╨╕╨╜╨╕╨╝╨░╨╡╤В ╤Б╨┐╨╕╤Б╨╛╨║ ╤З╨╕╤Б╨╡╨╗ ╨╕ ╨▓╨╛╨╖╨▓╤А╨░╤Й╨░╨╡╤В ╤Б╨┐╨╕╤Б╨╛╨║ ╤З╨╕╤Б╨╡╨╗, ╨┐╤А╨╕╨▓╨╡╨┤╤С╨╜╨╜╤Л╤Е ╨║ ╨╜╤Г╨╗╨╡╨▓╨╛╨╝╤Г ╤Б╤А╨╡╨┤╨╜╨╡╨╝╤Г ╨╕ ╨╡╨┤╨╕╨╜╨╕╤З╨╜╨╛╨╝╤Г ╤Б╤В╨░╨╜╨┤╨░╤А╤В╨╜╨╛╨╝╤Г ╨╛╤В╨║╨╗╨╛╨╜╨╡╨╜╨╕╤О ╨┐╨╛ ╤Д╨╛╤А╨╝╤Г╨╗╨╡ (x - mean) / std. ╨Ф╨╗╤П ╨▓╤Л╤З╨╕╤Б╨╗╨╡╨╜╨╕╨╣ ╨╕╤Б╨┐╨╛╨╗╤М╨╖╤Г╨╣╤В╨╡ ╨▒╨╕╨▒╨╗╨╕╨╛╤В╨╡╨║╤Г numpy. ╨Х╤Б╨╗╨╕ ╤Б╤В╨░╨╜╨┤╨░╤А╤В╨╜╨╛╨╡ ╨╛╤В╨║╨╗╨╛╨╜╨╡╨╜╨╕╨╡ ╤А╨░╨▓╨╜╨╛ ╨╜╤Г╨╗╤О (╨▓╤Б╨╡ ╤Н╨╗╨╡╨╝╨╡╨╜╤В╤Л ╨╛╨┤╨╕╨╜╨░╨║╨╛╨▓╤Л), ╨▓╨╡╤А╨╜╨╕╤В╨╡ ╤Б╨┐╨╕╤Б╨╛╨║ ╨╕╨╖ ╨╜╤Г╨╗╨╡╨╣ ╤В╨╛╨╣ ╨╢╨╡ ╨┤╨╗╨╕╨╜╤Л. ╨Т╤Е╨╛╨┤╨╜╨╛╨╣ ╤Б╨┐╨╕╤Б╨╛╨║ ╨▓╤Б╨╡╨│╨┤╨░ ╨╜╨╡╨┐╤Г╤Б╤В╨╛╨╣.', 'code_template': 'import numpy as np\r\n\r\n\r\ndef normalize(arr):\r\n{code}', 'starter_code': '', 'test_mode': 'unittest', 'function_name': 'solve', 'test_code': "import unittest\r\nimport numpy as np\r\nfrom solution import normalize\r\n\r\n\r\nclass TestNormalize(unittest.TestCase):\r\n    def test_basic(self):\r\n        r = normalize([1, 2, 3, 4, 5])\r\n        expected = (np.array([1, 2, 3, 4, 5]) - 3.0) / np.std([1, 2, 3, 4, 5])\r\n        np.testing.assert_allclose(r, expected, atol=1e-9)\r\n\r\n    def test_mean_zero_std_one(self):\r\n        r = normalize([2, 4, 6, 8])\r\n        self.assertAlmostEqual(float(np.mean(r)), 0.0, places=9)\r\n        self.assertAlmostEqual(float(np.std(r)), 1.0, places=9)\r\n\r\n    def test_same_values(self):\r\n        r = normalize([5, 5, 5, 5])\r\n        self.assertEqual(list(r), [0.0, 0.0, 0.0, 0.0])\r\n\r\n    def test_single(self):\r\n        r = normalize([7.0])\r\n        self.assertEqual(list(r), [0.0])\r\n\r\n    def test_negative(self):\r\n        r = normalize([-2, 0, 2])\r\n        np.testing.assert_allclose(r, [-1.22474487, 0.0, 1.22474487], atol=1e-6)\r\n\r\n    def test_returns_list(self):\r\n        r = normalize([1, 2, 3])\r\n        self.assertIsInstance(r, list)\r\n\r\n\r\nif __name__ == '__main__':\r\n    unittest.main()", 'memory_limit': 128, 'time_limit': 5, 'cases': []}, {'title': 'dot_product тАФ ╤Б╨║╨░╨╗╤П╤А╨╜╨╛╨╡ ╨┐╤А╨╛╨╕╨╖╨▓╨╡╨┤╨╡╨╜╨╕╨╡ ╨▓╨╡╨║╤В╨╛╤А╨╛╨▓', 'description': '╨Т╨░╨╝ ╨╜╨╡╨╛╨▒╤Е╨╛╨┤╨╕╨╝╨╛ ╤А╨╡╨░╨╗╨╕╨╖╨╛╨▓╨░╤В╤М ╤Д╤Г╨╜╨║╤Ж╨╕╤О dot_product(a, b), ╨║╨╛╤В╨╛╤А╨░╤П ╨┐╤А╨╕╨╜╨╕╨╝╨░╨╡╤В ╨┤╨▓╨░ ╤Б╨┐╨╕╤Б╨║╨░ ╤З╨╕╤Б╨╡╨╗ ╨╛╨┤╨╕╨╜╨░╨║╨╛╨▓╨╛╨╣ ╨┤╨╗╨╕╨╜╤Л ╨╕ ╨▓╨╛╨╖╨▓╤А╨░╤Й╨░╨╡╤В ╨╕╤Е ╤Б╨║╨░╨╗╤П╤А╨╜╨╛╨╡ ╨┐╤А╨╛╨╕╨╖╨▓╨╡╨┤╨╡╨╜╨╕╨╡ ╨║╨░╨║ float. ╨Ф╨╗╤П ╨▓╤Л╤З╨╕╤Б╨╗╨╡╨╜╨╕╨╣ ╨╕╤Б╨┐╨╛╨╗╤М╨╖╤Г╨╣╤В╨╡ ╨▒╨╕╨▒╨╗╨╕╨╛╤В╨╡╨║╤Г numpy.', 'code_template': 'import numpy as np\r\n\r\n\r\ndef dot_product(a, b):\r\n{code}', 'starter_code': '', 'test_mode': 'unittest', 'function_name': 'solve', 'test_code': "import unittest\r\nfrom solution import dot_product\r\n\r\n\r\nclass TestDotProduct(unittest.TestCase):\r\n    def test_basic(self):\r\n        self.assertAlmostEqual(dot_product([1, 2, 3], [4, 5, 6]), 32.0)\r\n\r\n    def test_orthogonal(self):\r\n        self.assertAlmostEqual(dot_product([1, 0], [0, 1]), 0.0)\r\n\r\n    def test_single(self):\r\n        self.assertAlmostEqual(dot_product([3.0], [4.0]), 12.0)\r\n\r\n    def test_negative(self):\r\n        self.assertAlmostEqual(dot_product([-1, 2, -3], [4, -5, 6]), -32.0)\r\n\r\n    def test_returns_float(self):\r\n        self.assertIsInstance(dot_product([1, 2], [3, 4]), float)\r\n\r\n\r\nif __name__ == '__main__':\r\n    unittest.main()", 'memory_limit': 128, 'time_limit': 5, 'cases': []}, {'title': 'count_above_mean тАФ ╨║╨╛╨╗╨╕╤З╨╡╤Б╤В╨▓╨╛ ╤Н╨╗╨╡╨╝╨╡╨╜╤В╨╛╨▓ ╨▓╤Л╤И╨╡ ╤Б╤А╨╡╨┤╨╜╨╡╨│╨╛', 'description': '╨Т╨░╨╝ ╨╜╨╡╨╛╨▒╤Е╨╛╨┤╨╕╨╝╨╛ ╤А╨╡╨░╨╗╨╕╨╖╨╛╨▓╨░╤В╤М ╤Д╤Г╨╜╨║╤Ж╨╕╤О count_above_mean(arr), ╨║╨╛╤В╨╛╤А╨░╤П ╨┐╤А╨╕╨╜╨╕╨╝╨░╨╡╤В ╤Б╨┐╨╕╤Б╨╛╨║ ╤З╨╕╤Б╨╡╨╗ ╨╕ ╨▓╨╛╨╖╨▓╤А╨░╤Й╨░╨╡╤В ╤Ж╨╡╨╗╨╛╨╡ ╤З╨╕╤Б╨╗╨╛ тАФ ╨║╨╛╨╗╨╕╤З╨╡╤Б╤В╨▓╨╛ ╤Н╨╗╨╡╨╝╨╡╨╜╤В╨╛╨▓, ╤Б╤В╤А╨╛╨│╨╛ ╨▒╨╛╨╗╤М╤И╨╕╤Е ╤Б╤А╨╡╨┤╨╜╨╡╨│╨╛ ╨░╤А╨╕╤Д╨╝╨╡╤В╨╕╤З╨╡╤Б╨║╨╛╨│╨╛. ╨Ф╨╗╤П ╨▓╤Л╤З╨╕╤Б╨╗╨╡╨╜╨╕╨╣ ╨╕╤Б╨┐╨╛╨╗╤М╨╖╤Г╨╣╤В╨╡ ╨▒╨╕╨▒╨╗╨╕╨╛╤В╨╡╨║╤Г numpy. ╨Т╤Е╨╛╨┤╨╜╨╛╨╣ ╤Б╨┐╨╕╤Б╨╛╨║ ╨▓╤Б╨╡╨│╨┤╨░ ╨╜╨╡╨┐╤Г╤Б╤В╨╛╨╣.', 'code_template': 'import numpy as np\r\n\r\n\r\ndef count_above_mean(arr):\r\n{code}', 'starter_code': '', 'test_mode': 'unittest', 'function_name': 'solve', 'test_code': "import unittest\r\nfrom solution import count_above_mean\r\n\r\n\r\nclass TestCountAboveMean(unittest.TestCase):\r\n    def test_basic(self):\r\n        self.assertEqual(count_above_mean([1, 2, 3, 4, 5]), 2)\r\n\r\n    def test_all_equal(self):\r\n        self.assertEqual(count_above_mean([5, 5, 5]), 0)\r\n\r\n    def test_single(self):\r\n        self.assertEqual(count_above_mean([10.0]), 0)\r\n\r\n    def test_negative(self):\r\n        self.assertEqual(count_above_mean([-1, 0, 1]), 1)\r\n\r\n    def test_returns_int(self):\r\n        self.assertIsInstance(count_above_mean([1, 2, 3]), int)\r\n\r\n\r\nif __name__ == '__main__':\r\n    unittest.main()", 'memory_limit': 128, 'time_limit': 5, 'cases': []}, {'title': 'moving_average тАФ ╤Б╨║╨╛╨╗╤М╨╖╤П╤Й╨╡╨╡ ╤Б╤А╨╡╨┤╨╜╨╡╨╡', 'description': '╨Т╨░╨╝ ╨╜╨╡╨╛╨▒╤Е╨╛╨┤╨╕╨╝╨╛ ╤А╨╡╨░╨╗╨╕╨╖╨╛╨▓╨░╤В╤М ╤Д╤Г╨╜╨║╤Ж╨╕╤О moving_average(arr, window), ╨║╨╛╤В╨╛╤А╨░╤П ╨┐╤А╨╕╨╜╨╕╨╝╨░╨╡╤В ╤Б╨┐╨╕╤Б╨╛╨║ ╤З╨╕╤Б╨╡╨╗ ╨╕ ╤А╨░╨╖╨╝╨╡╤А ╨╛╨║╨╜╨░ window, ╨╕ ╨▓╨╛╨╖╨▓╤А╨░╤Й╨░╨╡╤В ╤Б╨┐╨╕╤Б╨╛╨║ ╤Б╤А╨╡╨┤╨╜╨╕╤Е ╨╖╨╜╨░╤З╨╡╨╜╨╕╨╣ ╨┐╨╛ ╨▓╤Б╨╡╨╝ ╨┐╨╛╨╗╨╜╤Л╨╝ ╨╛╨║╨╜╨░╨╝ (╨▒╨╡╨╖ ╨┤╨╛╨┐╨╛╨╗╨╜╨╡╨╜╨╕╤П ╨║╤А╨░╤С╨▓). ╨Ф╨╗╨╕╨╜╨░ ╤А╨╡╨╖╤Г╨╗╤М╤В╨░╤В╨░ ╤А╨░╨▓╨╜╨░ len(arr) - window + 1. ╨Ф╨╗╤П ╨▓╤Л╤З╨╕╤Б╨╗╨╡╨╜╨╕╨╣ ╨╕╤Б╨┐╨╛╨╗╤М╨╖╤Г╨╣╤В╨╡ ╨▒╨╕╨▒╨╗╨╕╨╛╤В╨╡╨║╤Г numpy. ╨У╨░╤А╨░╨╜╤В╨╕╤А╤Г╨╡╤В╤Б╤П, ╤З╤В╨╛ 1 <= window <= len(arr).', 'code_template': 'import numpy as np\r\n\r\n\r\ndef moving_average(arr, window):\r\n{code}', 'starter_code': '', 'test_mode': 'unittest', 'function_name': 'solve', 'test_code': "import unittest\r\nimport numpy as np\r\nfrom solution import moving_average\r\n\r\n\r\nclass TestMovingAverage(unittest.TestCase):\r\n    def test_window_2(self):\r\n        r = moving_average([1, 2, 3, 4, 5], 2)\r\n        np.testing.assert_allclose(r, [1.5, 2.5, 3.5, 4.5], atol=1e-9)\r\n\r\n    def test_window_3(self):\r\n        r = moving_average([1, 2, 3, 4, 5], 3)\r\n        np.testing.assert_allclose(r, [2.0, 3.0, 4.0], atol=1e-9)\r\n\r\n    def test_window_1(self):\r\n        r = moving_average([1, 2, 3], 1)\r\n        np.testing.assert_allclose(r, [1.0, 2.0, 3.0], atol=1e-9)\r\n\r\n    def test_window_equals_len(self):\r\n        r = moving_average([1, 2, 3, 4], 4)\r\n        np.testing.assert_allclose(r, [2.5], atol=1e-9)\r\n\r\n    def test_returns_list(self):\r\n        self.assertIsInstance(moving_average([1, 2, 3], 2), list)\r\n\r\n\r\nif __name__ == '__main__':\r\n    unittest.main()", 'memory_limit': 128, 'time_limit': 5, 'cases': []}, {'title': 'integrate_poly тАФ ╨╛╨┐╤А╨╡╨┤╨╡╨╗╤С╨╜╨╜╤Л╨╣ ╨╕╨╜╤В╨╡╨│╤А╨░╨╗', 'description': '╨Т╨░╨╝ ╨╜╨╡╨╛╨▒╤Е╨╛╨┤╨╕╨╝╨╛ ╤А╨╡╨░╨╗╨╕╨╖╨╛╨▓╨░╤В╤М ╤Д╤Г╨╜╨║╤Ж╨╕╤О integrate_poly(coeffs, a, b), ╨║╨╛╤В╨╛╤А╨░╤П ╨┐╤А╨╕╨╜╨╕╨╝╨░╨╡╤В ╨║╨╛╤Н╤Д╤Д╨╕╤Ж╨╕╨╡╨╜╤В╤Л ╨╝╨╜╨╛╨│╨╛╤З╨╗╨╡╨╜╨░ (╨╛╤В ╤Б╤В╨░╤А╤И╨╡╨╣ ╤Б╤В╨╡╨┐╨╡╨╜╨╕ ╨║ ╨╝╨╗╨░╨┤╤И╨╡╨╣) ╨╕ ╨│╤А╨░╨╜╨╕╤Ж╤Л a, b, ╨╕ ╨▓╨╛╨╖╨▓╤А╨░╤Й╨░╨╡╤В ╨╖╨╜╨░╤З╨╡╨╜╨╕╨╡ ╨╛╨┐╤А╨╡╨┤╨╡╨╗╤С╨╜╨╜╨╛╨│╨╛ ╨╕╨╜╤В╨╡╨│╤А╨░╨╗╨░ ╨╜╨░ ╨╛╤В╤А╨╡╨╖╨║╨╡ [a, b] ╨║╨░╨║ float. ╨Ш╤Б╨┐╨╛╨╗╤М╨╖╤Г╨╣╤В╨╡ scipy.integrate.quad ╨╕ numpy.polyval.', 'code_template': 'import numpy as np\r\nfrom scipy.integrate import quad\r\n\r\n\r\ndef integrate_poly(coeffs, a, b):\r\n{code}', 'starter_code': '', 'test_mode': 'cases', 'function_name': 'solve', 'test_code': '', 'memory_limit': 128, 'time_limit': 5, 'cases': [{'function_name': 'integrate_poly', 'input_data': '[1, 0, 0], 0, 1', 'expected_output': '0.333333'}, {'function_name': 'integrate_poly', 'input_data': '[2, 1], 0, 2', 'expected_output': '6.0'}, {'function_name': 'integrate_poly', 'input_data': '[5], 1, 3', 'expected_output': '10.0'}, {'function_name': 'integrate_poly', 'input_data': '[3, 2, 1], 0, 1', 'expected_output': '3.0'}]}, {'title': 'find_root тАФ ╨║╨╛╤А╨╡╨╜╤М ╤Г╤А╨░╨▓╨╜╨╡╨╜╨╕╤П', 'description': '╨Т╨░╨╝ ╨╜╨╡╨╛╨▒╤Е╨╛╨┤╨╕╨╝╨╛ ╤А╨╡╨░╨╗╨╕╨╖╨╛╨▓╨░╤В╤М ╤Д╤Г╨╜╨║╤Ж╨╕╤О find_root(coeffs, x0), ╨║╨╛╤В╨╛╤А╨░╤П ╨╜╨░╤Е╨╛╨┤╨╕╤В ╨║╨╛╤А╨╡╨╜╤М ╨╝╨╜╨╛╨│╨╛╤З╨╗╨╡╨╜╨░ (╨║╨╛╤Н╤Д╤Д╨╕╤Ж╨╕╨╡╨╜╤В╤Л ╨╛╤В ╤Б╤В╨░╤А╤И╨╡╨╣ ╤Б╤В╨╡╨┐╨╡╨╜╨╕ ╨║ ╨╝╨╗╨░╨┤╤И╨╡╨╣) ╨╝╨╡╤В╨╛╨┤╨╛╨╝ ╨Э╤М╤О╤В╨╛╨╜╨░, ╨╜╨░╤З╨╕╨╜╨░╤П ╤Б ╨╜╨░╤З╨░╨╗╤М╨╜╨╛╨│╨╛ ╨┐╤А╨╕╨▒╨╗╨╕╨╢╨╡╨╜╨╕╤П x0. ╨Ш╤Б╨┐╨╛╨╗╤М╨╖╤Г╨╣╤В╨╡ scipy.optimize.newton.', 'code_template': 'import numpy as np\r\nfrom scipy.optimize import newton\r\n\r\n\r\ndef find_root(coeffs, x0):\r\n{code}', 'starter_code': '', 'test_mode': 'unittest', 'function_name': 'solve', 'test_code': "import unittest\r\nfrom solution import find_root\r\n\r\n\r\nclass TestFindRoot(unittest.TestCase):\r\n    def test_sqrt2(self):\r\n        # x┬▓ - 2 = 0 тЖТ тИЪ2\r\n        self.assertAlmostEqual(find_root([1, 0, -2], 1.0), 2 ** 0.5, places=6)\r\n\r\n    def test_linear(self):\r\n        # 2x - 4 = 0 тЖТ x = 2\r\n        self.assertAlmostEqual(find_root([2, -4], 0.0), 2.0, places=6)\r\n\r\n    def test_cubic(self):\r\n        # x┬│ - x - 2 = 0, ╨║╨╛╤А╨╡╨╜╤М тЙИ 1.52138\r\n        self.assertAlmostEqual(find_root([1, 0, -1, -2], 2.0), 1.5213797, places=5)\r\n\r\n    def test_returns_float(self):\r\n        self.assertIsInstance(find_root([1, -1], 0.0), float)\r\n\r\n\r\nif __name__ == '__main__':\r\n    unittest.main()", 'memory_limit': 128, 'time_limit': 5, 'cases': []}, {'title': 'norm_value тАФ ╨╜╨╛╤А╨╝╨░ ╨▓╨╡╨║╤В╨╛╤А╨░', 'description': '╨Т╨░╨╝ ╨╜╨╡╨╛╨▒╤Е╨╛╨┤╨╕╨╝╨╛ ╤А╨╡╨░╨╗╨╕╨╖╨╛╨▓╨░╤В╤М ╤Д╤Г╨╜╨║╤Ж╨╕╤О norm_value(arr, p), ╨║╨╛╤В╨╛╤А╨░╤П ╨┐╤А╨╕╨╜╨╕╨╝╨░╨╡╤В ╤Б╨┐╨╕╤Б╨╛╨║ ╤З╨╕╤Б╨╡╨╗ ╨╕ ╨┐╨╛╨║╨░╨╖╨░╤В╨╡╨╗╤М p, ╨╕ ╨▓╨╛╨╖╨▓╤А╨░╤Й╨░╨╡╤В p-╨╜╨╛╤А╨╝╤Г ╨▓╨╡╨║╤В╨╛╤А╨░ ╨║╨░╨║ float. ╨Ш╤Б╨┐╨╛╨╗╤М╨╖╤Г╨╣╤В╨╡ scipy.linalg.norm.', 'code_template': 'from scipy.linalg import norm\r\n\r\n\r\ndef norm_value(arr, p):\r\n{code}', 'starter_code': '', 'test_mode': 'unittest', 'function_name': 'solve', 'test_code': "import unittest\r\nfrom solution import norm_value\r\n\r\n\r\nclass TestNormValue(unittest.TestCase):\r\n    def test_l2(self):\r\n        self.assertAlmostEqual(norm_value([3, 4], 2), 5.0, places=6)\r\n\r\n    def test_l1(self):\r\n        self.assertAlmostEqual(norm_value([1, -2, 3], 1), 6.0, places=6)\r\n\r\n    def test_inf(self):\r\n        self.assertAlmostEqual(norm_value([1, -5, 3], float('inf')), 5.0, places=6)\r\n\r\n    def test_zero_vector(self):\r\n        self.assertAlmostEqual(norm_value([0, 0, 0], 2), 0.0, places=6)\r\n\r\n    def test_returns_float(self):\r\n        self.assertIsInstance(norm_value([1, 2], 2), float)\r\n\r\n\r\nif __name__ == '__main__':\r\n    unittest.main()", 'memory_limit': 128, 'time_limit': 5, 'cases': []}]
-
+TASKS = [{'title': 'analyze — статистики массива',
+  'description': 'Вам необходимо реализовать функцию analyze(arr), которая принимает список чисел '
+                 'и возвращает словарь с ключами mean, median, std. Значения должны '
+                 'соответствовать среднему арифметическому, медиане и стандартному отклонению по '
+                 'генеральной совокупности. Для вычислений используйте библиотеку numpy. Входной '
+                 'список всегда непустой.',
+  'code_template': 'import numpy as np\r\ndef analyze(arr):\r\n{code}',
+  'starter_code': '...',
+  'test_mode': 'unittest',
+  'function_name': 'solve',
+  'test_code': 'import unittest\r\n'
+               'import numpy as np\r\n'
+               'from solution import analyze\r\n'
+               '\r\n'
+               'class TestAnalyze(unittest.TestCase):\r\n'
+               '    def test_basic(self):\r\n'
+               '        r = analyze([1, 2, 3, 4, 5])\r\n'
+               "        self.assertAlmostEqual(r['mean'], 3.0)\r\n"
+               "        self.assertAlmostEqual(r['median'], 3.0)\r\n"
+               "        self.assertAlmostEqual(r['std'], float(np.std([1, 2, 3, 4, 5])))\r\n"
+               '\r\n'
+               '    def test_even(self):\r\n'
+               '        r = analyze([1, 2, 3, 4])\r\n'
+               "        self.assertAlmostEqual(r['mean'], 2.5)\r\n"
+               "        self.assertAlmostEqual(r['median'], 2.5)\r\n"
+               "        self.assertAlmostEqual(r['std'], float(np.std([1, 2, 3, 4])))\r\n"
+               '\r\n'
+               '    def test_single(self):\r\n'
+               '        r = analyze([5.0])\r\n'
+               "        self.assertAlmostEqual(r['mean'], 5.0)\r\n"
+               "        self.assertAlmostEqual(r['median'], 5.0)\r\n"
+               "        self.assertAlmostEqual(r['std'], 0.0)\r\n"
+               '\r\n'
+               '    def test_negative(self):\r\n'
+               '        r = analyze([-3, -2, -1, 0, 1])\r\n'
+               "        self.assertAlmostEqual(r['mean'], -1.0)\r\n"
+               "        self.assertAlmostEqual(r['median'], -1.0)\r\n"
+               "        self.assertAlmostEqual(r['std'], float(np.std([-3, -2, -1, 0, 1])))\r\n"
+               '\r\n'
+               '    def test_keys(self):\r\n'
+               '        r = analyze([1, 2, 3])\r\n'
+               "        self.assertEqual(set(r.keys()), {'mean', 'median', 'std'})\r\n"
+               '\r\n'
+               '\r\n'
+               "if __name__ == '__main__':\r\n"
+               '    unittest.main()',
+  'memory_limit': 128,
+  'time_limit': 5,
+  'cases': []},
+ {'title': 'normalize — z-нормализация массива',
+  'description': 'Вам необходимо реализовать функцию normalize(arr), которая принимает список '
+                 'чисел и возвращает список чисел, приведённых к нулевому среднему и единичному '
+                 'стандартному отклонению по формуле (x - mean) / std. Для вычислений используйте '
+                 'библиотеку numpy. Если стандартное отклонение равно нулю (все элементы '
+                 'одинаковы), верните список из нулей той же длины. Входной список всегда '
+                 'непустой.',
+  'code_template': 'import numpy as np\r\n\r\n\r\ndef normalize(arr):\r\n{code}',
+  'starter_code': '',
+  'test_mode': 'unittest',
+  'function_name': 'solve',
+  'test_code': 'import unittest\r\n'
+               'import numpy as np\r\n'
+               'from solution import normalize\r\n'
+               '\r\n'
+               '\r\n'
+               'class TestNormalize(unittest.TestCase):\r\n'
+               '    def test_basic(self):\r\n'
+               '        r = normalize([1, 2, 3, 4, 5])\r\n'
+               '        expected = (np.array([1, 2, 3, 4, 5]) - 3.0) / np.std([1, 2, 3, 4, 5])\r\n'
+               '        np.testing.assert_allclose(r, expected, atol=1e-9)\r\n'
+               '\r\n'
+               '    def test_mean_zero_std_one(self):\r\n'
+               '        r = normalize([2, 4, 6, 8])\r\n'
+               '        self.assertAlmostEqual(float(np.mean(r)), 0.0, places=9)\r\n'
+               '        self.assertAlmostEqual(float(np.std(r)), 1.0, places=9)\r\n'
+               '\r\n'
+               '    def test_same_values(self):\r\n'
+               '        r = normalize([5, 5, 5, 5])\r\n'
+               '        self.assertEqual(list(r), [0.0, 0.0, 0.0, 0.0])\r\n'
+               '\r\n'
+               '    def test_single(self):\r\n'
+               '        r = normalize([7.0])\r\n'
+               '        self.assertEqual(list(r), [0.0])\r\n'
+               '\r\n'
+               '    def test_negative(self):\r\n'
+               '        r = normalize([-2, 0, 2])\r\n'
+               '        np.testing.assert_allclose(r, [-1.22474487, 0.0, 1.22474487], '
+               'atol=1e-6)\r\n'
+               '\r\n'
+               '    def test_returns_list(self):\r\n'
+               '        r = normalize([1, 2, 3])\r\n'
+               '        self.assertIsInstance(r, list)\r\n'
+               '\r\n'
+               '\r\n'
+               "if __name__ == '__main__':\r\n"
+               '    unittest.main()',
+  'memory_limit': 128,
+  'time_limit': 5,
+  'cases': []},
+ {'title': 'dot_product — скалярное произведение векторов',
+  'description': 'Вам необходимо реализовать функцию dot_product(a, b), которая принимает два '
+                 'списка чисел одинаковой длины и возвращает их скалярное произведение как float. '
+                 'Для вычислений используйте библиотеку numpy.',
+  'code_template': 'import numpy as np\r\n\r\n\r\ndef dot_product(a, b):\r\n{code}',
+  'starter_code': '',
+  'test_mode': 'unittest',
+  'function_name': 'solve',
+  'test_code': 'import unittest\r\n'
+               'from solution import dot_product\r\n'
+               '\r\n'
+               '\r\n'
+               'class TestDotProduct(unittest.TestCase):\r\n'
+               '    def test_basic(self):\r\n'
+               '        self.assertAlmostEqual(dot_product([1, 2, 3], [4, 5, 6]), 32.0)\r\n'
+               '\r\n'
+               '    def test_orthogonal(self):\r\n'
+               '        self.assertAlmostEqual(dot_product([1, 0], [0, 1]), 0.0)\r\n'
+               '\r\n'
+               '    def test_single(self):\r\n'
+               '        self.assertAlmostEqual(dot_product([3.0], [4.0]), 12.0)\r\n'
+               '\r\n'
+               '    def test_negative(self):\r\n'
+               '        self.assertAlmostEqual(dot_product([-1, 2, -3], [4, -5, 6]), -32.0)\r\n'
+               '\r\n'
+               '    def test_returns_float(self):\r\n'
+               '        self.assertIsInstance(dot_product([1, 2], [3, 4]), float)\r\n'
+               '\r\n'
+               '\r\n'
+               "if __name__ == '__main__':\r\n"
+               '    unittest.main()',
+  'memory_limit': 128,
+  'time_limit': 5,
+  'cases': []},
+ {'title': 'count_above_mean — количество элементов выше среднего',
+  'description': 'Вам необходимо реализовать функцию count_above_mean(arr), которая принимает '
+                 'список чисел и возвращает целое число — количество элементов, строго больших '
+                 'среднего арифметического. Для вычислений используйте библиотеку numpy. Входной '
+                 'список всегда непустой.',
+  'code_template': 'import numpy as np\r\n\r\n\r\ndef count_above_mean(arr):\r\n{code}',
+  'starter_code': '',
+  'test_mode': 'unittest',
+  'function_name': 'solve',
+  'test_code': 'import unittest\r\n'
+               'from solution import count_above_mean\r\n'
+               '\r\n'
+               '\r\n'
+               'class TestCountAboveMean(unittest.TestCase):\r\n'
+               '    def test_basic(self):\r\n'
+               '        self.assertEqual(count_above_mean([1, 2, 3, 4, 5]), 2)\r\n'
+               '\r\n'
+               '    def test_all_equal(self):\r\n'
+               '        self.assertEqual(count_above_mean([5, 5, 5]), 0)\r\n'
+               '\r\n'
+               '    def test_single(self):\r\n'
+               '        self.assertEqual(count_above_mean([10.0]), 0)\r\n'
+               '\r\n'
+               '    def test_negative(self):\r\n'
+               '        self.assertEqual(count_above_mean([-1, 0, 1]), 1)\r\n'
+               '\r\n'
+               '    def test_returns_int(self):\r\n'
+               '        self.assertIsInstance(count_above_mean([1, 2, 3]), int)\r\n'
+               '\r\n'
+               '\r\n'
+               "if __name__ == '__main__':\r\n"
+               '    unittest.main()',
+  'memory_limit': 128,
+  'time_limit': 5,
+  'cases': []},
+ {'title': 'moving_average — скользящее среднее',
+  'description': 'Вам необходимо реализовать функцию moving_average(arr, window), которая '
+                 'принимает список чисел и размер окна window, и возвращает список средних '
+                 'значений по всем полным окнам (без дополнения краёв). Длина результата равна '
+                 'len(arr) - window + 1. Для вычислений используйте библиотеку numpy. '
+                 'Гарантируется, что 1 <= window <= len(arr).',
+  'code_template': 'import numpy as np\r\n\r\n\r\ndef moving_average(arr, window):\r\n{code}',
+  'starter_code': '',
+  'test_mode': 'unittest',
+  'function_name': 'solve',
+  'test_code': 'import unittest\r\n'
+               'import numpy as np\r\n'
+               'from solution import moving_average\r\n'
+               '\r\n'
+               '\r\n'
+               'class TestMovingAverage(unittest.TestCase):\r\n'
+               '    def test_window_2(self):\r\n'
+               '        r = moving_average([1, 2, 3, 4, 5], 2)\r\n'
+               '        np.testing.assert_allclose(r, [1.5, 2.5, 3.5, 4.5], atol=1e-9)\r\n'
+               '\r\n'
+               '    def test_window_3(self):\r\n'
+               '        r = moving_average([1, 2, 3, 4, 5], 3)\r\n'
+               '        np.testing.assert_allclose(r, [2.0, 3.0, 4.0], atol=1e-9)\r\n'
+               '\r\n'
+               '    def test_window_1(self):\r\n'
+               '        r = moving_average([1, 2, 3], 1)\r\n'
+               '        np.testing.assert_allclose(r, [1.0, 2.0, 3.0], atol=1e-9)\r\n'
+               '\r\n'
+               '    def test_window_equals_len(self):\r\n'
+               '        r = moving_average([1, 2, 3, 4], 4)\r\n'
+               '        np.testing.assert_allclose(r, [2.5], atol=1e-9)\r\n'
+               '\r\n'
+               '    def test_returns_list(self):\r\n'
+               '        self.assertIsInstance(moving_average([1, 2, 3], 2), list)\r\n'
+               '\r\n'
+               '\r\n'
+               "if __name__ == '__main__':\r\n"
+               '    unittest.main()',
+  'memory_limit': 128,
+  'time_limit': 5,
+  'cases': []},
+ {'title': 'integrate_poly — определённый интеграл',
+  'description': 'Вам необходимо реализовать функцию integrate_poly(coeffs, a, b), которая '
+                 'принимает коэффициенты многочлена (от старшей степени к младшей) и границы a, b, '
+                 'и возвращает значение определённого интеграла на отрезке [a, b] как float. '
+                 'Используйте scipy.integrate.quad и numpy.polyval.',
+  'code_template': 'import numpy as np\r\n'
+                   'from scipy.integrate import quad\r\n'
+                   '\r\n'
+                   '\r\n'
+                   'def integrate_poly(coeffs, a, b):\r\n'
+                   '{code}',
+  'starter_code': '',
+  'test_mode': 'cases',
+  'function_name': 'solve',
+  'test_code': '',
+  'memory_limit': 128,
+  'time_limit': 5,
+  'cases': [{'function_name': 'integrate_poly',
+             'input_data': '[1, 0, 0], 0, 1',
+             'expected_output': '0.333333'},
+            {'function_name': 'integrate_poly',
+             'input_data': '[2, 1], 0, 2',
+             'expected_output': '6.0'},
+            {'function_name': 'integrate_poly',
+             'input_data': '[5], 1, 3',
+             'expected_output': '10.0'},
+            {'function_name': 'integrate_poly',
+             'input_data': '[3, 2, 1], 0, 1',
+             'expected_output': '3.0'}]},
+ {'title': 'find_root — корень уравнения',
+  'description': 'Вам необходимо реализовать функцию find_root(coeffs, x0), которая находит корень '
+                 'многочлена (коэффициенты от старшей степени к младшей) методом Ньютона, начиная '
+                 'с начального приближения x0. Используйте scipy.optimize.newton.',
+  'code_template': 'import numpy as np\r\n'
+                   'from scipy.optimize import newton\r\n'
+                   '\r\n'
+                   '\r\n'
+                   'def find_root(coeffs, x0):\r\n'
+                   '{code}',
+  'starter_code': '',
+  'test_mode': 'unittest',
+  'function_name': 'solve',
+  'test_code': 'import unittest\r\n'
+               'from solution import find_root\r\n'
+               '\r\n'
+               '\r\n'
+               'class TestFindRoot(unittest.TestCase):\r\n'
+               '    def test_sqrt2(self):\r\n'
+               '        # x² - 2 = 0 → √2\r\n'
+               '        self.assertAlmostEqual(find_root([1, 0, -2], 1.0), 2 ** 0.5, places=6)\r\n'
+               '\r\n'
+               '    def test_linear(self):\r\n'
+               '        # 2x - 4 = 0 → x = 2\r\n'
+               '        self.assertAlmostEqual(find_root([2, -4], 0.0), 2.0, places=6)\r\n'
+               '\r\n'
+               '    def test_cubic(self):\r\n'
+               '        # x³ - x - 2 = 0, корень ≈ 1.52138\r\n'
+               '        self.assertAlmostEqual(find_root([1, 0, -1, -2], 2.0), 1.5213797, '
+               'places=5)\r\n'
+               '\r\n'
+               '    def test_returns_float(self):\r\n'
+               '        self.assertIsInstance(find_root([1, -1], 0.0), float)\r\n'
+               '\r\n'
+               '\r\n'
+               "if __name__ == '__main__':\r\n"
+               '    unittest.main()',
+  'memory_limit': 128,
+  'time_limit': 5,
+  'cases': []},
+ {'title': 'norm_value — норма вектора',
+  'description': 'Вам необходимо реализовать функцию norm_value(arr, p), которая принимает список '
+                 'чисел и показатель p, и возвращает p-норму вектора как float. Используйте '
+                 'scipy.linalg.norm.',
+  'code_template': 'from scipy.linalg import norm\r\n\r\n\r\ndef norm_value(arr, p):\r\n{code}',
+  'starter_code': '',
+  'test_mode': 'unittest',
+  'function_name': 'solve',
+  'test_code': 'import unittest\r\n'
+               'from solution import norm_value\r\n'
+               '\r\n'
+               '\r\n'
+               'class TestNormValue(unittest.TestCase):\r\n'
+               '    def test_l2(self):\r\n'
+               '        self.assertAlmostEqual(norm_value([3, 4], 2), 5.0, places=6)\r\n'
+               '\r\n'
+               '    def test_l1(self):\r\n'
+               '        self.assertAlmostEqual(norm_value([1, -2, 3], 1), 6.0, places=6)\r\n'
+               '\r\n'
+               '    def test_inf(self):\r\n'
+               "        self.assertAlmostEqual(norm_value([1, -5, 3], float('inf')), 5.0, "
+               'places=6)\r\n'
+               '\r\n'
+               '    def test_zero_vector(self):\r\n'
+               '        self.assertAlmostEqual(norm_value([0, 0, 0], 2), 0.0, places=6)\r\n'
+               '\r\n'
+               '    def test_returns_float(self):\r\n'
+               '        self.assertIsInstance(norm_value([1, 2], 2), float)\r\n'
+               '\r\n'
+               '\r\n'
+               "if __name__ == '__main__':\r\n"
+               '    unittest.main()',
+  'memory_limit': 128,
+  'time_limit': 5,
+  'cases': []}]
 
 def seed_numpy_scipy_tasks(apps, schema_editor):
     Section = apps.get_model("tasks", "Section")
